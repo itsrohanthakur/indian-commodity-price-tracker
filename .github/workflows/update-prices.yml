@@ -1,0 +1,48 @@
+name: Update prices
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # 6:47 am in India. GitHub may start it later.
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Recent days to fetch again
+        default: "3"
+      fill:
+        description: Most older, missing days to fetch (30 fills the whole month)
+        default: "5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prices
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Test the job
+        run: python3 -m unittest discover job
+
+      - name: Fetch prices and rebuild the app files
+        env:
+          DAYS: ${{ inputs.days || '3' }}
+          FILL: ${{ inputs.fill || '5' }}
+        run: |
+          # On Sundays, look back a full week for late reports.
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(TZ=Asia/Kolkata date +%u)" = 7 ]; then DAYS=7; fi
+          python3 job/update.py --days "$DAYS" --fill "$FILL"
+
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data public/data
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Prices for $(python3 -c 'import json; print(json.load(open("public/data/index.json"))["date"])')"
+          git pull --rebase
+          git push
