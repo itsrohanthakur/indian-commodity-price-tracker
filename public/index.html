@@ -51,7 +51,19 @@
     </div>
   </section>
 
-  <section class="states">
+  <section class="trend" id="trend" aria-labelledby="trend-title" hidden>
+    <h2 id="trend-title"></h2>
+    <div class="calendar">
+      <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+      <div class="weeks" id="weeks">
+        <div class="days" id="days" role="group" aria-label="Price on each day. Use the arrow keys to move between days."></div>
+      </div>
+    </div>
+    <div class="key" id="trend-key"></div>
+    <div class="chosen"><b id="chosen-day"></b><span id="chosen-price"></span><span id="chosen-gap"></span></div>
+  </section>
+
+  <section class="states" id="states">
     <label for="find">Find a state</label>
     <input id="find" type="search" autocomplete="off">
     <ul id="list"></ul>
@@ -71,7 +83,7 @@
       <svg id="state-map" role="img"></svg>
       <div class="key" id="state-key"></div>
     </section>
-    <section class="split">
+    <section class="split" id="split">
       <h2 id="split-title"></h2>
       <div id="split-tools" hidden>
         <div class="sort" id="sort" role="group" aria-label="Sort by">

@@ -2,6 +2,7 @@
 
 import io
 import json
+import math
 import tempfile
 import unittest
 import urllib.error
@@ -13,6 +14,7 @@ import backfill
 import build
 import feed
 import history
+import trend
 
 LAST = date(2026, 12, 31)
 NAMES = {"KA": "Karnataka", "MH": "Maharashtra"}
@@ -99,6 +101,31 @@ class Split(unittest.TestCase):
     def test_short_names(self):
         names = ["Hassan APMC", "APMC Hubballi", "Harur(Uzhavar Sandhai )", "Attingal Market"]
         self.assertEqual([build.short(n) for n in names], ["Hassan", "Hubballi", "Harur (Uzhavar Sandhai)", "Attingal Market"])
+
+
+def seen(mandi, back, price, weight=1):
+    return ("KA", mandi, back, math.log(price), weight)
+
+
+class Trend(unittest.TestCase):
+    def test_follows_the_price_and_ends_on_the_apps_price(self):
+        rows = [seen(m, back, level * (20 + back)) for m, level in (("a", 1), ("b", 2)) for back in range(8)]
+        self.assertEqual(trend.series(rows, 20, 0), [27, 26, 25, 24, 23, 22, 21, 20])
+
+    def test_a_closed_cheap_mandi_does_not_move_the_price(self):
+        rows = [seen("dear", back, 30) for back in range(10)] + [seen("cheap", back, 10, 9) for back in range(10) if back != 4]
+        self.assertEqual(trend.series(rows, 12, 0), [12] * 10)
+
+    def test_days_without_reports_are_empty(self):
+        rows = [seen("a", back, 20) for back in range(2, 10) if back != 5]
+        self.assertEqual(trend.series(rows, 20, 2), [20, 20, 20, 20, None, 20, 20, 20, None, None])
+
+    def test_days_that_share_no_mandis_are_left_out(self):
+        rows = [seen("new", back, 20) for back in range(6)] + [seen("old", back, 90) for back in range(20, 30)]
+        self.assertEqual(trend.series(rows, 20, 0), [20] * 6)
+
+    def test_too_little_history(self):
+        self.assertIsNone(trend.series([seen("a", back, 20) for back in range(4)], 20, 0))
 
 
 class Saving(unittest.TestCase):
