@@ -1,0 +1,122 @@
+# Save in your repo as: .github/workflows/test-feed.yml
+# Run from: Actions tab > Test mandi feed > Run workflow
+name: Test mandi feed
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch a small sample from Agmarknet
+        shell: python
+        run: |
+          import json, os, sys, time, urllib.error, urllib.request
+          from datetime import datetime, timedelta, timezone
+
+          URL = os.environ.get("FEED_URL", "https://api.agmarknet.gov.in/v1/daily-price-arrival/report")
+          PAUSE = float(os.environ.get("FEED_PAUSE", "3"))
+          KARNATAKA, ALL_STATES, ONION, VEGETABLES = 16, 100000, 23, 6
+
+          lines = []
+          def say(text=""):
+              print(text, flush=True)
+              lines.append(text)
+
+          def finish(code):
+              path = os.environ.get("GITHUB_STEP_SUMMARY")
+              if path:
+                  with open(path, "a", encoding="utf-8") as f:
+                      f.write("\n".join(lines) + "\n")
+              sys.exit(code)
+
+          def fetch_page(state, start, end, page):
+              body = {
+                  "from_date": start, "to_date": end,
+                  "data_type": "100006",          # prices and arrivals
+                  "group": str(VEGETABLES), "commodity": str(ONION),
+                  "state": json.dumps([state]),
+                  "district": "[100001]", "market": "[100002]",   # all
+                  "grade": "[100003]", "variety": "[100007]",     # all
+                  "page": str(page), "limit": "1000",
+              }
+              request = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={
+                  "Content-Type": "application/json", "Accept": "application/json",
+                  "User-Agent": "mandi-price-map-test/0.1"})
+              for attempt in range(1, 4):
+                  try:
+                      with urllib.request.urlopen(request, timeout=60) as r:
+                          return json.load(r)
+                  except urllib.error.HTTPError as e:
+                      if e.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                          raise
+                  except (urllib.error.URLError, TimeoutError):
+                      if attempt == 3:
+                          raise
+                  time.sleep(PAUSE * attempt)
+
+          def fetch(state, start, end):
+              rows, page, pages, total = [], 1, 1, None
+              while page <= pages:
+                  records = fetch_page(state, start, end, page)["data"]["records"]
+                  block = records[0] if records else {}
+                  rows += block.get("data") or []
+                  info = block.get("pagination") or {}
+                  info = info[0] if isinstance(info, list) and info else info
+                  if info:
+                      pages = int(info.get("total_pages") or 1)
+                      total = info.get("total_count")
+                  page += 1
+                  if page <= pages:
+                      time.sleep(PAUSE)
+              return rows, pages, total
+
+          def unique(rows, key):
+              return sorted({str(r[key]) for r in rows if r.get(key) not in (None, "")})
+
+          today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
+          end = str(today - timedelta(days=1))
+          tests = [
+              ("Karnataka onion, last 30 days", KARNATAKA, str(today - timedelta(days=30)), end),
+              ("All-India onion, last 3 days", ALL_STATES, str(today - timedelta(days=3)), end),
+          ]
+          ok = True
+          say("# Mandi feed test")
+          for title, state, start, stop in tests:
+              say(f"\n## {title}\n")
+              began = time.time()
+              try:
+                  rows, pages, total = fetch(state, start, stop)
+              except urllib.error.HTTPError as e:
+                  say(f"- FAIL: the server answered with HTTP {e.code}")
+                  ok = False
+                  continue
+              except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                  say(f"- FAIL: could not connect from GitHub ({e})")
+                  ok = False
+                  continue
+              except (KeyError, TypeError, ValueError, AttributeError) as e:
+                  say(f"- FAIL: connected, but the reply was not in the expected shape ({type(e).__name__}: {e})")
+                  ok = False
+                  continue
+              distinct = len({json.dumps(r, sort_keys=True) for r in rows})
+              say(f"- Time taken: {time.time() - began:.1f} s, pages: {pages}")
+              say(f"- Rows: {len(rows)}, distinct: {distinct}, server says: {total}")
+              if not rows:
+                  say("- FAIL: connected, but no rows came back")
+                  ok = False
+                  continue
+              for key in rows[0]:
+                  values = unique(rows, key)
+                  say(f"- `{key}`: {len(values)} different values, e.g. {', '.join(values[:3])}")
+              if state == KARNATAKA and "state_name" in rows[0] and unique(rows, "state_name") != ["Karnataka"]:
+                  say("- FAIL: rows are not all from Karnataka")
+                  ok = False
+              say("\nFirst 2 rows:\n\n```json\n" + json.dumps(rows[:2], indent=2, ensure_ascii=False) + "\n```")
+              time.sleep(PAUSE)
+          say("\n## Result: " + ("PASS. GitHub can read the feed." if ok else "FAIL. See the lines marked FAIL above."))
+          finish(0 if ok else 1)
