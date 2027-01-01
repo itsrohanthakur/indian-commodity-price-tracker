@@ -27,8 +27,10 @@ A daily job reads prices from Agmarknet, saves them as CSV files, and rebuilds t
 | `job/history.py` | Saves one CSV per day in `data/days` |
 | `job/build.py` | Works out usual prices, spikes and headlines |
 | `job/update.py` | Runs all of the above |
+| `job/backfill.py` | Fetches older days |
 | `job/test_job.py` | Tests |
 | `.github/workflows/update-prices.yml` | Runs the job every morning |
+| `.github/workflows/backfill.yml` | Loads older months, started by hand |
 | `wrangler.jsonc` | Tells Cloudflare to serve the `public` folder |
 
 ## Run it locally

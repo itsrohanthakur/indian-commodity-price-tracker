@@ -5,10 +5,11 @@ import json
 import tempfile
 import unittest
 import urllib.error
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
+import backfill
 import build
 import feed
 import history
@@ -107,6 +108,34 @@ class Saving(unittest.TestCase):
             history.merge(LAST, {"KA": [saved], "MH": [saved]})
             history.merge(LAST, {"KA": [], "MH": [{**saved, "price": "2100"}]})
             self.assertEqual({r["state"]: r["price"] for r in history.read(LAST)}, {"KA": "2000", "MH": "2100"})
+
+
+class Backfill(unittest.TestCase):
+    def run_it(self, has_prices, days=50, since=date(2026, 12, 1)):
+        """Runs on 1 January 2027 against a feed that has prices when has_prices(day) is true."""
+        rows = [{"district": "", "market_id": "1", "market": "A", "crop": "onion", "price": "2000", "tonnes": "5"}]
+        asked = []
+        def fetch(state_id, day):
+            asked.append(day)
+            return (rows if has_prices(day) else []), set()
+        now = mock.Mock(now=lambda tz: datetime(2027, 1, 1, tzinfo=tz))
+        with mock.patch.object(feed, "fetch", fetch), mock.patch.object(backfill, "datetime", now), \
+                mock.patch("sys.argv", ["backfill", "--since", str(since), "--days", str(days)]), mock.patch("builtins.print"):
+            code = backfill.main()
+        return code, sorted(set(asked)), sorted(p.stem for p in history.DAYS.glob("*.csv"))
+
+    def test_carries_on_where_it_stopped(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(history, "DAYS", Path(folder)):
+            code, asked, _ = self.run_it(lambda day: True, days=20)
+            self.assertEqual((code, len(asked), asked[-1]), (0, 20, date(2026, 12, 31)))
+            code, asked, saved = self.run_it(lambda day: True, days=20)
+            self.assertEqual((code, len(asked), len(saved)), (backfill.FINISHED, 11, 31))
+
+    def test_stops_where_the_feeds_history_starts(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(history, "DAYS", Path(folder)):
+            code, asked, saved = self.run_it(lambda day: day >= date(2026, 12, 20))
+            self.assertEqual((code, saved[0], len(saved)), (backfill.FINISHED, "2026-12-20", 12))
+            self.assertEqual(asked[0], date(2026, 12, 13))
 
 
 class Feed(unittest.TestCase):

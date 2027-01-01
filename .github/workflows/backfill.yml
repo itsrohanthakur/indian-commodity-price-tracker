@@ -1,0 +1,52 @@
+name: Backfill older prices
+
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: Oldest day to fetch
+        default: "2026-07-01"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backfill
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358 # GitHub stops any job at 6 hours
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Test the job
+        run: python3 -m unittest discover job
+
+      - name: Fetch 10 days at a time, saving after each 10
+        env:
+          SINCE: ${{ inputs.since }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          say() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          # 10 days take about 22 minutes, so start the last batch by 5 hours 15 minutes.
+          while [ "$SECONDS" -lt 18900 ]; do
+            code=0
+            python3 job/backfill.py --since "$SINCE" --days 10 || code=$?
+            git add data
+            if ! git diff --cached --quiet; then
+              git commit -qm "Older prices, back to $(ls data/days | head -1 | cut -d. -f1)"
+              # The daily job may have pushed meanwhile, so try a few times.
+              saved=no
+              for try in 1 2 3; do
+                if git pull -q --rebase && git push -q; then saved=yes; break; fi
+                sleep 10
+              done
+              if [ "$saved" = no ]; then say "Could not save to GitHub, so the last batch was lost."; exit 1; fi
+            fi
+            say "Saved $(ls data/days | wc -l) days, back to $(ls data/days | head -1 | cut -d. -f1)."
+            if [ "$code" -eq 3 ]; then say "Finished."; exit 0; fi
+            if [ "$code" -ne 0 ]; then say "Stopped early. Run it again later to carry on."; exit "$code"; fi
+          done
+          say "Out of time. Run it again to carry on."
