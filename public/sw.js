@@ -6,11 +6,16 @@ const CROPS = ['onion', 'tomato', 'potato', 'chilli', 'brinjal', 'bhindi',
 const APP = [
   '/', '/colours.css', '/style.css', '/app.js', '/slices.js', '/map.json', '/manifest.webmanifest',
   '/fonts/gabarito-latin.woff2', '/fonts/gabarito-latin-ext.woff2', '/icons/icon-192.png',
-  '/data/index.json', ...CROPS.map((id) => `/data/crops/${id}.json`),
 ];
+const PRICES = ['/data/index.json', ...CROPS.flatMap((id) => [`/data/crops/${id}.json`, `/data/mandis/${id}.json`])];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(APP.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  const fresh = (url) => new Request(url, { cache: 'reload' });
+  e.waitUntil(caches.open(VERSION).then(async (c) => {
+    await c.addAll(APP.map(fresh));
+    // A missing price file must not stop the app from installing.
+    await Promise.all(PRICES.map((url) => c.add(fresh(url)).catch(() => {})));
+  }).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

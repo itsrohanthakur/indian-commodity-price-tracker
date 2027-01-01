@@ -17,7 +17,8 @@ A daily job reads prices from Agmarknet, saves them as CSV files, and rebuilds t
 | `public/manifest.webmanifest` | App name, icon and colours for the home screen |
 | `public/map.json` | State outlines |
 | `public/data/index.json` | The list of vegetables, and which one opens first |
-| `public/data/crops/*.json` | Prices, one file per vegetable |
+| `public/data/crops/*.json` | State prices, one file per vegetable |
+| `public/data/mandis/*.json` | District and mandi prices, one file per vegetable |
 | `job/config.py` | The list of vegetables and states |
 | `job/feed.py` | Reads the Agmarknet feed |
 | `job/history.py` | Saves one CSV per day in `data/days` |
