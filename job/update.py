@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 import build
 import feed
 import history
+import trend
 from config import CROPS, STATES
 
 INDIA = timezone(timedelta(hours=5, minutes=30))
@@ -92,6 +93,7 @@ def main():
         raise SystemExit("No prices have been saved yet.")
     rows = history.load(last, build.NORMAL + build.RECENT)
     index, files = build.publish(rows, last)
+    trend.publish(files, last)
     say(f"\nThe app now shows **{last}**, with {index['reporting']} states reporting.")
     table(index, files)
 

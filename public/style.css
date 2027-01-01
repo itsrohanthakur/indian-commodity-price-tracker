@@ -57,6 +57,29 @@ h1 { margin: 14px 0 6px; font-size: clamp(32px, 9.6vw, 40px); line-height: 1.05;
 .key .none { background: transparent; border: 1px solid color-mix(in srgb, var(--ink) 45%, var(--bg)); }
 .district.hit { margin: 0 -10px; padding: 14px 10px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
 
+/* Price calendar: a column for each week, Monday at the top */
+.trend { margin-top: 30px; }
+.trend h2 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 800; text-wrap: balance; }
+.calendar { position: relative; padding-left: 25px; }
+.weekdays span { position: absolute; left: 0; font-size: 12px; line-height: 22px; }
+.weekdays span:nth-child(1) { top: 58px; }
+.weekdays span:nth-child(2) { top: 108px; }
+.weekdays span:nth-child(3) { top: 158px; }
+.weeks { margin-right: -20px; padding: 58px 20px 8px 3px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; overscroll-behavior-x: contain; }
+@media (pointer: coarse) { .weeks { scrollbar-width: none; } }
+.weeks.more { mask-image: linear-gradient(90deg, transparent, #000 40px); }
+.days { position: relative; height: 172px; }
+.month { position: absolute; top: -21px; font-size: 14px; line-height: 18px; }
+.days button { position: absolute; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 5px; background: var(--shade); }
+.days button::after { content: ''; position: absolute; inset: -1.5px; }
+.days .none { background: none; border: 1px solid color-mix(in srgb, var(--ink) 30%, var(--bg)); }
+.days button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--spike); z-index: 1; }
+.bubble { position: absolute; z-index: 2; width: 104px; height: 44px; border-radius: 10px; background: var(--ink); color: var(--bg); pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.bubble b { font-size: 18px; line-height: 20px; font-weight: 800; }
+.bubble span { font-size: 13px; line-height: 16px; }
+.chosen { display: flex; flex-direction: column; margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--land); min-height: 98px; }
+.chosen b { font-size: 20px; font-weight: 800; }
+
 .split { margin-top: 28px; }
 .split h2 { margin: 0 0 14px; font-size: 24px; line-height: 1.15; font-weight: 800; text-wrap: balance; }
 .sort { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }

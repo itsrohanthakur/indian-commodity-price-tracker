@@ -5,7 +5,7 @@ const root = document.documentElement;
 const SPIKE = 20; // percent above normal that counts as a price spike
 const MIN_MANDIS = 3; // fewer mandis than this cannot make a spike
 
-const app = { id: null, state: null, sort: 'sold', view: 'price', mandis: {}, maps: {}, index: null, crop: null, map: null, fromCache: false };
+const app = { id: null, state: null, sort: 'sold', view: 'price', mandis: {}, trends: {}, maps: {}, index: null, crop: null, map: null, fromCache: false };
 
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
@@ -166,6 +166,7 @@ function route() {
   app.state = next;
   $('find-mandi').value = '';
   drawState();
+  drawTrend();
   scrollTo(0, next ? 0 : indiaScroll);
   if (next) $('state-title').focus({ preventScroll: true });
 }
@@ -343,6 +344,105 @@ $('state-map').addEventListener('click', (e) => {
   hits[0]?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
 });
 
+/* ---------- Price calendar ---------- */
+
+const CELL = 25, WEEKS = 13; // a square with its gap, and the fewest weeks to show
+const BUBBLE = 104;
+let calendar = null; // { prices, start, newest }, where start is a Monday
+
+const plus = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
+const weekday = (iso) => (new Date(iso).getUTCDay() + 6) % 7; // Monday is 0
+
+async function drawTrend() {
+  const { id, state } = app, box = $('trend');
+  // One calendar serves both pages: above the list of states, or above the list of mandis.
+  $(state ? 'split' : 'states').before(box);
+  if (!app.trends[id]) {
+    box.hidden = true;
+    try {
+      const { json } = await read(trendFile(id));
+      app.trends[id] = json;
+    } catch { return; } // the calendar is an extra, so the page works without it
+    if (app.id !== id || app.state !== state) return;
+  }
+  const { date, india, states } = app.trends[id];
+  const line = state ? states[state] : india;
+  box.hidden = !line;
+  if (!line) return;
+
+  // The line ends on the app's date. Start on a Monday, and add empty days to fill the weeks.
+  const shown = Math.max(Math.ceil((line.length + 6 - weekday(date)) / 7), WEEKS) * 7 - 6 + weekday(date);
+  const prices = [...Array(shown - line.length).fill(null), ...line], start = plus(date, 1 - shown);
+  const known = prices.map((price, i) => ({ price, i })).filter((d) => d.price !== null);
+  const low = known.reduce((a, b) => (b.price <= a.price ? b : a)), high = known.reduce((a, b) => (b.price >= a.price ? b : a));
+  const flat = high.price - low.price < 1;
+  const shade = (p) => (flat ? 2 : Math.min(4, Math.floor(((p - low.price) / (high.price - low.price)) * 5)));
+  const newest = known.at(-1).i;
+  calendar = { prices, start, newest };
+
+  $('trend-title').textContent = flat ? `About ${rupees(low.price)} since ${day(plus(start, known[0].i))}`
+    : `Lowest on ${day(plus(start, low.i))}, highest on ${day(plus(start, high.i))}`;
+  const months = [];
+  for (let i = 0; i < prices.length; i += 7) {
+    const name = new Date(plus(start, i)).toLocaleDateString('en-IN', { month: 'short', timeZone: 'UTC' });
+    if (months.at(-1)?.name !== name) months.push({ name, x: (i / 7) * CELL });
+  }
+  // A month that only has its last week here has no room for a name.
+  if (months[1] && months[1].x < 2 * CELL) months.shift();
+  $('days').style.width = `${Math.ceil(prices.length / 7) * CELL - 3}px`;
+  $('days').innerHTML = months.map((m) => `<span class="month" aria-hidden="true" style="left: ${m.x}px">${m.name}</span>`).join('')
+    + prices.map((price, i) => `<button type="button" tabindex="-1" data-i="${i}" class="${price === null ? 'none' : `p${shade(price)}`}"
+      style="left: ${Math.floor(i / 7) * CELL}px; top: ${(i % 7) * CELL}px" aria-label="${day(plus(start, i))}, ${price === null ? 'no price' : rupees(price)}"></button>`).join('')
+    + '<div class="bubble" id="bubble" aria-hidden="true"><b></b><span></span></div>';
+  $('trend-key').innerHTML = (flat ? '' : `<span>${rupees(low.price)}</span><span class="shades" aria-hidden="true">${[0, 1, 2, 3, 4].map((n) => `<i class="p${n}"></i>`).join('')}</span><span>${rupees(high.price)}</span>`)
+    + '<i class="none" aria-hidden="true"></i><span>No price</span>';
+  $('weeks').scrollLeft = $('weeks').scrollWidth; // the newest weeks are on the right
+  fadeEdge();
+  choose(newest);
+}
+
+function choose(i) {
+  const { prices, start, newest } = calendar, price = prices[i], date = plus(start, i);
+  const square = (n) => $('days').querySelector(`[data-i="${n}"]`);
+  const before = $('days').querySelector('[aria-pressed=true]');
+  if (before) { before.removeAttribute('aria-pressed'); before.tabIndex = -1; }
+  square(i).setAttribute('aria-pressed', 'true');
+  square(i).tabIndex = 0;
+
+  const text = price === null ? 'No price' : rupees(price), weeks = $('weeks');
+  const middle = Math.floor(i / 7) * CELL + 11 - BUBBLE / 2;
+  const bubble = $('bubble');
+  bubble.style.left = `${Math.max(weeks.scrollLeft, Math.min(middle, weeks.scrollLeft + weeks.clientWidth - 23 - BUBBLE))}px`;
+  bubble.style.top = `${(i % 7) * CELL - 52}px`;
+  bubble.children[0].textContent = text;
+  bubble.children[1].textContent = day(date);
+
+  const gap = price === null ? 0 : Math.round(price) - Math.round(prices[newest]);
+  $('chosen-day').textContent = new Date(date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  $('chosen-price').textContent = price === null ? 'No price for this day' : `${rupees(price)} per kg ${app.state ? 'in ' + app.map[app.state][1] : 'across India'}`;
+  $('chosen-gap').textContent = price === null ? '' : i === newest ? 'The latest price'
+    : gap === 0 ? 'Same as the latest price' : `${rupees(Math.abs(gap))} ${gap > 0 ? 'more' : 'less'} than on ${day(plus(start, newest))}`;
+}
+
+// Fade the left edge while there are older weeks to scroll to.
+const fadeEdge = () => $('weeks').classList.toggle('more', $('weeks').scrollLeft > 4);
+$('weeks').addEventListener('scroll', fadeEdge);
+
+const squareAt = (e) => e.target.closest('button[data-i]');
+$('days').addEventListener('click', (e) => { const b = squareAt(e); if (b) choose(+b.dataset.i); });
+// pointermove, not pointerover, so a still mouse does nothing when the page redraws under it.
+$('days').addEventListener('pointermove', (e) => {
+  const b = squareAt(e);
+  if (b && e.pointerType === 'mouse' && !b.ariaPressed) choose(+b.dataset.i);
+});
+$('days').addEventListener('keydown', (e) => {
+  const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[e.key], b = squareAt(e);
+  if (!step || !b) return;
+  e.preventDefault();
+  const next = $('days').querySelector(`[data-i="${+b.dataset.i + step}"]`);
+  if (next) { next.focus(); choose(+next.dataset.i); }
+});
+
 function drawNotice() {
   let text = '';
   if (app.crop && !navigator.onLine) text = `You're offline. These prices are from ${day(app.crop.date)}.`;
@@ -392,7 +492,7 @@ function draw() {
   drawHeader();
   $('headline').textContent = app.crop.headline;
   $('source').innerHTML = `Prices of ${day(app.crop.date)}. Source: <a href="https://agmarknet.gov.in">agmarknet.gov.in</a>`;
-  drawMap(); drawTotal(); drawList(); drawNotice(); drawState();
+  drawMap(); drawTotal(); drawList(); drawNotice(); drawState(); drawTrend();
 }
 
 /* ---------- Install and offline ---------- */
@@ -437,6 +537,7 @@ async function read(url) {
 
 const cropFile = (id) => `/data/crops/${id}.json`;
 const mandiFile = (id) => `/data/mandis/${id}.json`;
+const trendFile = (id) => `/data/trends/${id}.json`;
 let latest = 0; // ignore a slow reply if another vegetable was picked meanwhile
 
 async function openCrop(id) {
@@ -464,6 +565,7 @@ async function load() {
     app.map = map;
     app.index = index.json;
     app.mandis = {};
+    app.trends = {};
     app.state = stateInLink();
     // Open on the vegetable with the biggest price spike today.
     await openCrop(app.id || app.index.open);
@@ -471,6 +573,7 @@ async function load() {
     if (navigator.onLine) for (const { id } of app.index.crops) {
       if (id !== app.id) fetch(cropFile(id)).catch(() => {});
       fetch(mandiFile(id)).catch(() => {});
+      if (!app.trends[id]) fetch(trendFile(id)).catch(() => {});
     }
   } catch {
     fail();

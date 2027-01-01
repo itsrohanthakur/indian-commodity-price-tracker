@@ -22,10 +22,12 @@ A daily job reads prices from Agmarknet, saves them as CSV files, and rebuilds t
 | `public/data/index.json` | The list of vegetables, and which one opens first |
 | `public/data/crops/*.json` | State prices, one file per vegetable |
 | `public/data/mandis/*.json` | District and mandi prices, one file per vegetable |
+| `public/data/trends/*.json` | Six months of daily prices, one file per vegetable |
 | `job/config.py` | The list of vegetables and states |
 | `job/feed.py` | Reads the Agmarknet feed |
 | `job/history.py` | Saves one CSV per day in `data/days` |
 | `job/build.py` | Works out usual prices, spikes and headlines |
+| `job/trend.py` | Works out past prices for the price calendar |
 | `job/update.py` | Runs all of the above |
 | `job/backfill.py` | Fetches older days |
 | `job/test_job.py` | Tests |
@@ -53,6 +55,7 @@ python job/update.py --days 1 --fill 0
 - **Price:** the average across mandis, weighted by tonnes sold, in rupees per kg.
 - **Usual price:** each mandi is compared with its own median over the past 30 days. It needs at least 5 past days.
 - **Spike:** 20% or more above usual, with at least 3 mandis compared.
+- **Past prices:** the price calendar compares each day through the same mandis, so a Sunday with many mandis closed doesn't look like a price change. The newest day matches the price shown in the app.
 - **Typing mistakes:** prices more than 5 times above or below the typical price are ignored.
 
 The feed is public but undocumented, so it may change. If it ever asks for a CAPTCHA, the job stops and the app keeps the last good prices.

@@ -7,7 +7,7 @@ const APP = [
   '/', '/colours.css', '/style.css', '/app.js', '/slices.js', '/map.json', '/manifest.webmanifest',
   '/fonts/gabarito-latin.woff2', '/fonts/gabarito-latin-ext.woff2', '/icons/icon-192.png',
 ];
-const PRICES = ['/data/index.json', ...CROPS.flatMap((id) => [`/data/crops/${id}.json`, `/data/mandis/${id}.json`])];
+const PRICES = ['/data/index.json', ...CROPS.flatMap((id) => [`/data/crops/${id}.json`, `/data/mandis/${id}.json`, `/data/trends/${id}.json`])];
 
 self.addEventListener('install', (e) => {
   const fresh = (url) => new Request(url, { cache: 'reload' });
