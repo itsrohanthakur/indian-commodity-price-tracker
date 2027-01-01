@@ -5,7 +5,7 @@ const root = document.documentElement;
 const SPIKE = 20; // percent above normal that counts as a price spike
 const MIN_MANDIS = 3; // fewer mandis than this cannot make a spike
 
-const app = { id: null, state: null, index: null, crop: null, map: null, fromCache: false };
+const app = { id: null, state: null, sort: 'sold', mandis: {}, index: null, crop: null, map: null, fromCache: false };
 
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
@@ -13,6 +13,8 @@ const store = {
 };
 
 const rupees = (n) => '₹' + Math.round(n);
+const esc = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const tonnes = (n) => `${n.toLocaleString('en-IN', { maximumFractionDigits: n < 10 ? 1 : 0 })} ${n === 1 ? 'tonne' : 'tonnes'}`;
 const change = (x) => Math.round((x.price / x.normal - 1) * 100);
 const mandis = (s) => `${s.mandis} ${s.mandis === 1 ? 'mandi' : 'mandis'}`;
 const day = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
@@ -97,7 +99,7 @@ function placeLabel(slice, text, all, used) {
 function drawMap() {
   const all = slices(), used = [];
   const land = Object.entries(app.map).map(([code, [d]]) =>
-    `<path class="land${code === app.state ? ' on' : ''}" data-code="${code}" d="${d}"/>`).join('');
+    `<path class="land" data-code="${code}" d="${d}"/>`).join('');
   const discs = all.map((s) => slice(app.id, s.x, s.y, s.r)).join('');
   const spikes = all.filter((s) => s.up >= SPIKE).sort((a, b) => b.up - a.up).slice(0, 3);
   const halos = spikes.map((s) => `<circle class="halo" cx="${s.x}" cy="${s.y}" r="${(s.r + 6).toFixed(1)}"/>`).join('');
@@ -119,33 +121,16 @@ $('map').addEventListener('click', (e) => {
     .map((s) => ({ code: s.code, away: Math.hypot(s.x - p.x, s.y - p.y) - s.r }))
     .sort((a, b) => a.away - b.away)[0];
   const tapped = e.target.dataset.code;
-  choose(hit && hit.away < 4 ? hit.code : tapped || null);
+  const code = hit && hit.away < 4 ? hit.code : tapped;
+  if (code) location.hash = code;
 });
 
-/* ---------- Words and list ---------- */
-
-function choose(code) {
-  app.state = code;
-  drawMap();
-  drawTotal();
-}
+/* ---------- All India: words and list ---------- */
 
 function drawTotal() {
-  const c = app.crop, s = app.state && c.states[app.state];
-  const name = app.state ? app.map[app.state][1] : 'All India';
-  $('place').textContent = name;
-  $('back').hidden = !app.state;
-  if (app.state && !s) {
-    $('price').textContent = '–';
-    $('note').textContent = 'No report this week';
-  } else {
-    const x = s || c;
-    $('price').textContent = rupees(x.price);
-    $('note').textContent = 'per kg, ' + compare(x);
-  }
-  $('legend-size').textContent = s
-    ? `${mandis(s)}, ${s.tonnes.toLocaleString('en-IN')} tonnes on ${day(s.date)}`
-    : `Bigger slice, more ${c.name.toLowerCase()} sold`;
+  $('price').textContent = rupees(app.crop.price);
+  $('note').textContent = 'per kg, ' + compare(app.crop);
+  $('legend-size').textContent = `Bigger slice, more ${app.crop.name.toLowerCase()} sold`;
 }
 
 function drawList() {
@@ -163,12 +148,109 @@ function drawList() {
 $('list').addEventListener('click', (e) => {
   const button = e.target.closest('button');
   if (!button) return;
-  choose(button.dataset.code);
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $('headline').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+  location.hash = button.dataset.code;
 });
 $('find').addEventListener('input', drawList);
-$('back').addEventListener('click', () => choose(null));
+
+/* ---------- One state: districts and mandis ---------- */
+
+// The open state lives in the link, as in /#KA, so the phone's back button works.
+const stateInLink = () => { const code = location.hash.slice(1); return app.map?.[code] ? code : null; };
+let indiaScroll = 0, cameFromIndia = false;
+
+function route() {
+  if (!app.crop) return;
+  const next = stateInLink();
+  if (next === app.state) return;
+  if (!app.state) { indiaScroll = scrollY; cameFromIndia = true; }
+  app.state = next;
+  $('find-mandi').value = '';
+  drawState();
+  scrollTo(0, next ? 0 : indiaScroll);
+  if (next) $('state-title').focus({ preventScroll: true });
+}
+
+$('back').addEventListener('click', () => {
+  if (cameFromIndia) history.back();
+  else { history.replaceState(null, '', location.pathname); route(); }
+});
+
+async function drawState() {
+  const code = app.state, id = app.id;
+  $('india').hidden = Boolean(code);
+  $('state').hidden = !code;
+  document.title = code ? `${app.crop.name} in ${app.map[code][1]}` : 'Mandi prices';
+  if (!code) return;
+
+  const s = app.crop.states[code];
+  $('state-title').textContent = `${app.crop.name} in ${app.map[code][1]}`;
+  $('state-price').textContent = s ? rupees(s.price) : '–';
+  $('state-note').textContent = s
+    ? `per kg, ${compare(s)}. ${mandis(s)} sold ${tonnes(s.tonnes)} on ${day(s.date)}.`
+    : 'No mandi here reported this vegetable in the past week.';
+  $('split-tools').hidden = true;
+  $('districts').innerHTML = '';
+  $('split-title').textContent = '';
+  if (!s) return;
+
+  if (!app.mandis[id]) {
+    $('split-title').textContent = 'Loading mandis';
+    try {
+      app.mandis[id] = (await read(mandiFile(id))).json;
+    } catch {
+      if (app.state === code && app.id === id) $('split-title').textContent = "Mandi prices couldn't load. Check your internet and try again.";
+      return;
+    }
+    if (app.state !== code || app.id !== id) return;
+  }
+  drawSplit();
+}
+
+function districts() {
+  return Object.entries(app.mandis[app.id][app.state] || {}).map(([name, list]) => {
+    const rows = list.map(([mandi, price, sold, normal, date]) => ({ mandi, price, sold, normal, date }));
+    const sold = rows.reduce((sum, r) => sum + r.sold, 0);
+    const price = sold ? rows.reduce((sum, r) => sum + r.price * r.sold, 0) / sold
+      : rows.reduce((sum, r) => sum + r.price, 0) / rows.length;
+    return { name, rows, sold, price };
+  });
+}
+
+const SORT = { sold: (a, b) => b.sold - a.sold, low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price };
+
+function drawSplit() {
+  const all = districts(), every = all.flatMap((d) => d.rows);
+  if (!every.length) { $('split-title').textContent = 'No mandi details yet'; return; }
+  const low = every.reduce((a, b) => (b.price < a.price ? b : a)), high = every.reduce((a, b) => (b.price > a.price ? b : a));
+  $('split-title').textContent = every.length === 1 ? 'One mandi reported'
+    : rupees(low.price) === rupees(high.price) ? `About ${rupees(low.price)} in every mandi`
+    : `From ${rupees(low.price)} in ${low.mandi} to ${rupees(high.price)} in ${high.mandi}`;
+  $('split-tools').hidden = every.length < 2;
+  for (const b of $('sort').children) b.setAttribute('aria-pressed', b.dataset.sort === app.sort);
+
+  const find = $('find-mandi').value.trim().toLowerCase();
+  const shown = all.map((d) => d.name.toLowerCase().includes(find) ? d
+    : { ...d, rows: d.rows.filter((r) => r.mandi.toLowerCase().includes(find)) }).filter((d) => d.rows.length);
+  const top = Math.max(...all.map((d) => d.price));
+  const about = (r) => [tonnes(r.sold), r.normal ? compare(r) : '', r.date ? day(r.date) : ''].filter(Boolean).join(', ');
+
+  $('districts').innerHTML = shown.sort(SORT[app.sort]).map((d) => {
+    const one = d.rows.length === 1 ? d.rows[0] : null;
+    const inside = one
+      ? `<small>${one.mandi === d.name ? '' : esc(one.mandi) + ', '}${about(one)}</small>`
+      : `<small>${d.rows.length} mandis, ${tonnes(d.sold)}</small><ul>${[...d.rows].sort(SORT[app.sort]).map((r) =>
+        `<li><div class="line"><span>${esc(r.mandi)}</span><b>${rupees(r.price)}</b></div><small>${about(r)}</small></li>`).join('')}</ul>`;
+    return `<div class="district"><div class="line"><h3>${esc(d.name)}</h3><b>${rupees(d.price)}</b></div>
+      <div class="bar"><i style="width: ${((d.price / top) * 100).toFixed(1)}%"></i></div>${inside}</div>`;
+  }).join('') || '<p>No district or mandi matches that name.</p>';
+}
+
+$('sort').addEventListener('click', (e) => {
+  if (!e.target.dataset.sort) return;
+  app.sort = e.target.dataset.sort;
+  drawSplit();
+});
+$('find-mandi').addEventListener('input', drawSplit);
 
 function drawNotice() {
   let text = '';
@@ -219,7 +301,7 @@ function draw() {
   drawHeader();
   $('headline').textContent = app.crop.headline;
   $('source').innerHTML = `Prices of ${day(app.crop.date)}. Source: <a href="https://agmarknet.gov.in">agmarknet.gov.in</a>`;
-  drawMap(); drawTotal(); drawList(); drawNotice();
+  drawMap(); drawTotal(); drawList(); drawNotice(); drawState();
 }
 
 /* ---------- Install and offline ---------- */
@@ -263,6 +345,7 @@ async function read(url) {
 }
 
 const cropFile = (id) => `/data/crops/${id}.json`;
+const mandiFile = (id) => `/data/mandis/${id}.json`;
 let latest = 0; // ignore a slow reply if another vegetable was picked meanwhile
 
 async function openCrop(id) {
@@ -272,7 +355,6 @@ async function openCrop(id) {
     if (mine !== latest) return;
     store.set('recent', [id, ...recent().filter((r) => r !== id)].slice(0, 3).join());
     Object.assign(app, { id, crop: json, fromCache: saved });
-    if (app.state && !json.states[app.state]) app.state = null;
     draw();
   } catch {
     if (mine === latest) fail();
@@ -290,15 +372,21 @@ async function load() {
     const [map, index] = await Promise.all([app.map || read('/map.json').then((r) => r.json), read('/data/index.json')]);
     app.map = map;
     app.index = index.json;
+    app.mandis = {};
+    app.state = stateInLink();
     // Open on the vegetable with the biggest price spike today.
     await openCrop(app.id || app.index.open);
     // Quietly save today's other vegetables, so all of them work offline.
-    if (navigator.onLine) for (const c of app.index.crops) if (c.id !== app.id) fetch(cropFile(c.id)).catch(() => {});
+    if (navigator.onLine) for (const { id } of app.index.crops) {
+      if (id !== app.id) fetch(cropFile(id)).catch(() => {});
+      fetch(mandiFile(id)).catch(() => {});
+    }
   } catch {
     fail();
   }
 }
 
+addEventListener('hashchange', route);
 defineSlices($('shapes'));
 setMode(root.dataset.mode);
 load();

@@ -1,6 +1,8 @@
 {
-  // Cloudflare serves only the public folder. Change the name if it is taken.
-  "name": "mandi-prices",
+  // Cloudflare serves only the public folder. The name matches the Cloudflare project.
+  "name": "indian-commodity-price-tracker",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public" },
+  // Cloudflare needs this block, even empty, to build a preview for each pull request.
+  "previews": {}
 }

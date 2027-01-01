@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from collections import defaultdict
 from datetime import timedelta
 from pathlib import Path
@@ -62,6 +63,39 @@ def summarise(rows):
     }
 
 
+def short(market):
+    """'Hassan APMC' and 'APMC Hubballi' become 'Hassan' and 'Hubballi'."""
+    name = re.sub(r"^APMC\s+|\s+APMC$", "", market)
+    return re.sub(r"\s*\(\s*", " (", re.sub(r"\s+\)", ")", name)).strip()
+
+
+def split(rows, state_day):
+    """One crop in one state, as {district: [[mandi, price, tonnes, usual, date], ...]}.
+
+    Each mandi shows its newest price. usual is null without enough history, and the
+    date is null when it is the same day as the state's own price.
+    """
+    markets = defaultdict(list)
+    for r in rows:
+        markets[r["market_id"]].append(r)
+    out = defaultdict(list)
+    for mandi in markets.values():
+        day = max(r["date"] for r in mandi)
+        today, days = [r for r in mandi if r["date"] == day], defaultdict(list)
+        for r in mandi:
+            if day - timedelta(days=NORMAL) <= r["date"] < day:
+                days[r["date"]].append((r["price"], r["tonnes"]))
+        usual = median(weighted(pairs) for pairs in days.values()) if len(days) >= MIN_DAYS else None
+        out[today[0]["district"] or "Other"].append([
+            short(today[0]["market"]),
+            round(weighted([(r["price"], r["tonnes"]) for r in today]) / 100, 1),
+            round(sum(r["tonnes"] for r in today), 1),
+            round(usual / 100, 1) if usual else None,
+            None if str(day) == state_day else str(day),
+        ])
+    return {district: sorted(out[district]) for district in sorted(out)}
+
+
 def percent(s):
     return round((s["price"] / s["normal"] - 1) * 100) if s["normal"] else 0
 
@@ -79,20 +113,23 @@ def headline(name, verb, states, names):
 
 
 def build(rows, last, names):
-    """Returns (index, crop files). rows is the history up to and including last."""
+    """Returns (index, crop files, mandi files). rows is the history up to and including last."""
     groups = defaultdict(list)
     for r in rows:
         groups[r["crop"]].append(r)
 
-    files, listed = {}, []
+    files, mandis, listed = {}, {}, []
     for crop, name, verb, _ in CROPS:
         by_state = defaultdict(list)
         for r in drop_typos(groups[crop]):
             by_state[r["state"]].append(r)
-        states = {}
+        states, mandis[crop] = {}, {}
         for code, state_rows in sorted(by_state.items()):
             if code in names and max(r["date"] for r in state_rows) > last - timedelta(days=RECENT):
                 states[code] = summarise(state_rows)
+                newest = [r for r in state_rows if r["date"] > last - timedelta(days=RECENT)]
+                seen = {r["market_id"] for r in newest}
+                mandis[crop][code] = split([r for r in state_rows if r["market_id"] in seen], states[code]["date"])
         out = {"id": crop, "name": name, "date": str(last), "states": states}
         files[crop] = out
         if not states:
@@ -114,12 +151,12 @@ def build(rows, last, names):
         raise SystemExit("There are no recent prices to show, so the app files were left alone.")
     first = max(listed, key=lambda e: e.get("spike", {}).get("up", 0))  # the first listed if no spikes
     reporting = len({code for f in files.values() for code in f["states"]})
-    return {"date": str(last), "open": first["id"], "reporting": reporting, "crops": listed}, files
+    return {"date": str(last), "open": first["id"], "reporting": reporting, "crops": listed}, files, mandis
 
 
 def publish(rows, last):
     names = {code: shape[1] for code, shape in json.loads((PUBLIC / "map.json").read_text("utf-8")).items()}
-    index, files = build(rows, last, names)
+    index, files, mandis = build(rows, last, names)
 
     # A sudden loss of half the states means something broke, so keep the last good files.
     index_file = PUBLIC / "data" / "index.json"
@@ -127,9 +164,10 @@ def publish(rows, last):
     if not before.get("sample") and index["reporting"] < before.get("reporting", 0) / 2:
         raise SystemExit(f"Only {index['reporting']} states reported, down from {before['reporting']}. App files left alone.")
 
-    (PUBLIC / "data" / "crops").mkdir(parents=True, exist_ok=True)
-    for crop, out in files.items():
-        text = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
-        (PUBLIC / "data" / "crops" / f"{crop}.json").write_text(text + "\n", "utf-8")
+    for folder, group in (("crops", files), ("mandis", mandis)):
+        (PUBLIC / "data" / folder).mkdir(parents=True, exist_ok=True)
+        for crop, out in group.items():
+            text = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+            (PUBLIC / "data" / folder / f"{crop}.json").write_text(text + "\n", "utf-8")
     index_file.write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", "utf-8")
     return index, files

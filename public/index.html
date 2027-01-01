@@ -32,6 +32,7 @@
   </header>
 
   <p class="notice" id="notice" role="status" hidden></p>
+  <div id="india">
   <h1 id="headline">Loading prices</h1>
 
   <div class="map">
@@ -40,14 +41,13 @@
 
   <section class="total" aria-live="polite">
     <div>
-      <div class="place" id="place">All India</div>
+      <div class="place">All India</div>
       <div class="price" id="price">–</div>
       <div id="note"></div>
     </div>
     <div class="legend">
       <span id="legend-size"></span>
       <span><i class="ring" aria-hidden="true"></i>Price spike</span>
-      <button class="back" id="back" type="button" hidden>Show all India</button>
     </div>
   </section>
 
@@ -56,6 +56,27 @@
     <input id="find" type="search" autocomplete="off">
     <ul id="list"></ul>
   </section>
+  </div>
+
+  <div id="state" hidden>
+    <button class="back" id="back" type="button">All India</button>
+    <h1 id="state-title" tabindex="-1"></h1>
+    <div class="price" id="state-price"></div>
+    <div id="state-note"></div>
+    <section class="split">
+      <h2 id="split-title"></h2>
+      <div id="split-tools" hidden>
+        <div class="sort" id="sort" role="group" aria-label="Sort by">
+          <button type="button" data-sort="sold">Most sold</button>
+          <button type="button" data-sort="low">Lowest price</button>
+          <button type="button" data-sort="high">Highest price</button>
+        </div>
+        <label for="find-mandi">Find a district or mandi</label>
+        <input id="find-mandi" type="search" autocomplete="off">
+      </div>
+      <div id="districts"></div>
+    </section>
+  </div>
 
   <section class="install" id="install" hidden>
     <p id="install-text"></p>

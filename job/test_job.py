@@ -58,21 +58,46 @@ class Files(unittest.TestCase):
 
     def test_spike_makes_the_headline_and_opens_first(self):
         potato = [row(1000, crop="potato", state="MH")]
-        index, files = build.build(self.rows(3, 2600) + potato, LAST, NAMES)
+        index, files, _ = build.build(self.rows(3, 2600) + potato, LAST, NAMES)
         self.assertEqual(files["onion"]["headline"], "Onion is up 30% in Karnataka.")
         self.assertEqual(index["open"], "onion")
         self.assertEqual(index["crops"][0]["spike"], {"code": "KA", "up": 30})
         self.assertEqual(files["potato"]["headline"], "Maharashtra sells the most potato.")
 
     def test_two_mandis_cannot_make_a_spike(self):
-        index, files = build.build(self.rows(2, 2600), LAST, NAMES)
+        index, files, _ = build.build(self.rows(2, 2600), LAST, NAMES)
         self.assertNotIn("spike", index["crops"][0])
         self.assertEqual(files["onion"]["headline"], "Karnataka sells the most onion.")
 
     def test_old_reports_are_left_out(self):
         rows = [row(2000, state="MH"), row(2000, back=build.RECENT)]
-        _, files = build.build(rows, LAST, NAMES)
+        _, files, _ = build.build(rows, LAST, NAMES)
         self.assertEqual(list(files["onion"]["states"]), ["MH"])
+
+
+class Split(unittest.TestCase):
+    def test_groups_mandis_by_district(self):
+        a = {**row(2000, 30, market="a"), "district": "Hassan", "market": "Hassan APMC"}
+        b = {**row(3000, 5, back=2, market="b"), "district": "Kolar", "market": "APMC Bangarpet"}
+        _, _, mandis = build.build([a, b], LAST, NAMES)
+        self.assertEqual(mandis["onion"]["KA"], {
+            "Hassan": [["Hassan", 20.0, 30, None, None]],
+            "Kolar": [["Bangarpet", 30.0, 5, None, "2026-12-29"]],
+        })
+
+    def test_shows_the_newest_price_and_the_usual_one(self):
+        rows = [row(3000)] + [row(2000, back=n) for n in range(1, 8)]
+        _, _, mandis = build.build(rows, LAST, NAMES)
+        self.assertEqual(mandis["onion"]["KA"], {"Other": [["m1", 30.0, 10, 20.0, None]]})
+
+    def test_leaves_out_mandis_that_stopped_reporting(self):
+        rows = [row(2000), row(2000, back=build.RECENT, market="quiet")]
+        _, _, mandis = build.build(rows, LAST, NAMES)
+        self.assertEqual(len(mandis["onion"]["KA"]["Other"]), 1)
+
+    def test_short_names(self):
+        names = ["Hassan APMC", "APMC Hubballi", "Harur(Uzhavar Sandhai )", "Attingal Market"]
+        self.assertEqual([build.short(n) for n in names], ["Hassan", "Hubballi", "Harur (Uzhavar Sandhai)", "Attingal Market"])
 
 
 class Saving(unittest.TestCase):
