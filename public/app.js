@@ -5,7 +5,7 @@ const root = document.documentElement;
 const SPIKE = 20; // percent above normal that counts as a price spike
 const MIN_MANDIS = 3; // fewer mandis than this cannot make a spike
 
-const app = { id: null, state: null, sort: 'sold', mandis: {}, index: null, crop: null, map: null, fromCache: false };
+const app = { id: null, state: null, sort: 'sold', view: 'price', mandis: {}, maps: {}, index: null, crop: null, map: null, fromCache: false };
 
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
@@ -71,7 +71,7 @@ function slices() {
 }
 
 // Put each label on the side of its slice where it covers the fewest other slices.
-function placeLabel(slice, text, all, used) {
+function placeLabel(slice, text, all, used, width = 366) {
   const w = text.length * 7.6, h = 16, gap = slice.up >= SPIKE ? 12 : 6, { x, y, r } = slice;
   const spots = [
     { a: 'start', x: x + r + gap, y: y + 5, left: x + r + gap },
@@ -82,7 +82,7 @@ function placeLabel(slice, text, all, used) {
   ];
   const score = (s) => {
     const box = { l: s.left, r: s.left + w, t: s.y - h, b: s.y + 3 };
-    let bad = box.l < 0 || box.r > 366 ? 1000 : 0;
+    let bad = box.l < 0 || box.r > width ? 1000 : 0;
     for (const o of all) {
       if (o === slice) continue;
       const dx = Math.max(box.l - o.x, 0, o.x - box.r), dy = Math.max(box.t - o.y, 0, o.y - box.b);
@@ -189,6 +189,7 @@ async function drawState() {
     ? `per kg, ${compare(s)}. ${mandis(s)} sold ${tonnes(s.tonnes)} on ${day(s.date)}.`
     : 'No mandi here reported this vegetable in the past week.';
   $('split-tools').hidden = true;
+  $('state-map-box').hidden = true;
   $('districts').innerHTML = '';
   $('split-title').textContent = '';
   if (!s) return;
@@ -204,6 +205,12 @@ async function drawState() {
     if (app.state !== code || app.id !== id) return;
   }
   drawSplit();
+
+  // The map is an extra: without it, the list still has every price.
+  try {
+    app.maps[code] ||= (await read(`/maps/${code}.json`)).json;
+  } catch { return; }
+  if (app.state === code && app.id === id) drawStateMap();
 }
 
 function districts() {
@@ -240,7 +247,7 @@ function drawSplit() {
       ? `<small>${one.mandi === d.name ? '' : esc(one.mandi) + ', '}${about(one)}</small>`
       : `<small>${d.rows.length} mandis, ${tonnes(d.sold)}</small><ul>${[...d.rows].sort(SORT[app.sort]).map((r) =>
         `<li><div class="line"><span>${esc(r.mandi)}</span><b>${rupees(r.price)}</b></div><small>${about(r)}</small></li>`).join('')}</ul>`;
-    return `<div class="district"><div class="line"><h3>${esc(d.name)}</h3><b>${rupees(d.price)}</b></div>
+    return `<div class="district" data-name="${esc(d.name)}"><div class="line"><h3>${esc(d.name)}</h3><b>${rupees(d.price)}</b></div>
       <div class="bar"><i style="width: ${((d.price / top) * 100).toFixed(1)}%"></i></div>${inside}</div>`;
   }).join('') || '<p>No district or mandi matches that name.</p>';
 }
@@ -251,6 +258,90 @@ $('sort').addEventListener('click', (e) => {
   drawSplit();
 });
 $('find-mandi').addEventListener('input', drawSplit);
+
+/* ---------- District map ---------- */
+
+const plain = (name) => name.toLowerCase().replace(/[^a-z]/g, '');
+
+// The feed and the map spell some districts differently, and some new districts have
+// no shape yet. Those are added to the district they were carved out of.
+function onMap() {
+  const map = app.maps[app.state];
+  const known = new Map(Object.keys(map.districts).map((name) => [plain(name), name]));
+  const found = new Map();
+  for (const d of districts()) {
+    const name = map.names[plain(d.name)] || known.get(plain(d.name));
+    if (!name) continue;
+    const [, x, y, room] = map.districts[name];
+    const spot = found.get(name) || { name, x, y, room, feed: [], rows: [] };
+    spot.feed.push(d.name);
+    spot.rows.push(...d.rows);
+    found.set(name, spot);
+  }
+  return [...found.values()].map((s) => {
+    const sold = s.rows.reduce((sum, r) => sum + r.sold, 0);
+    const cost = s.rows.reduce((sum, r) => sum + r.price * (sold ? r.sold : 1), 0);
+    return { ...s, sold, price: cost / (sold || s.rows.length) };
+  });
+}
+
+function drawStateMap() {
+  const map = app.maps[app.state], spots = onMap(), names = Object.keys(map.districts);
+  $('state-map-box').hidden = names.length < 2 || !spots.length;
+  if ($('state-map-box').hidden) return;
+  for (const b of $('view').children) b.setAttribute('aria-pressed', b.dataset.view === app.view);
+
+  const byName = new Map(spots.map((s) => [s.name, s])), byPrice = app.view === 'price';
+  const low = Math.min(...spots.map((s) => s.price)), high = Math.max(...spots.map((s) => s.price));
+  const shade = (s) => (high - low < 1 ? 2 : Math.min(4, Math.floor(((s.price - low) / (high - low)) * 5)));
+  const land = names.map((name) => {
+    const s = byName.get(name);
+    return `<path class="area${byPrice ? (s ? ` p${shade(s)}` : '') : ' sold'}" data-name="${esc(name)}" d="${map.districts[name][0]}"/>`;
+  }).join('');
+
+  let marks;
+  if (byPrice) {
+    marks = spots.filter((s) => s.room >= 11).map((s) =>
+      `<text class="cost p${shade(s)}" x="${s.x}" y="${s.y + 5}" text-anchor="middle">${rupees(s.price)}</text>`).join('');
+    $('state-key').innerHTML = (high - low < 1 ? '' : `<span>${rupees(low)}</span><span class="shades" aria-hidden="true">${[0, 1, 2, 3, 4].map((n) => `<i class="p${n}"></i>`).join('')}</span><span>${rupees(high)}</span>`)
+      + '<i class="none" aria-hidden="true"></i><span>No report</span>';
+  } else {
+    const most = Math.max(...spots.map((s) => s.sold)) || 1, used = [];
+    const biggest = Math.min(36, 210 / Math.sqrt(spots.length)); // smaller when the map is crowded
+    const all = spots.map((s) => ({ ...s, r: Math.max(3, biggest * Math.sqrt(s.sold / most)), up: 0 })).sort((a, b) => b.r - a.r);
+    marks = `<g class="slices">${all.map((s) => slice(app.id, s.x, s.y, s.r)).join('')}</g>` + all.slice(0, 3).map((s) => {
+      const text = s.feed[0], p = placeLabel(s, text, all, used, map.w);
+      return `<text class="tag" x="${p.x}" y="${p.y}" text-anchor="${p.a}">${esc(text)}</text>`;
+    }).join('');
+    $('state-key').innerHTML = `<span>Bigger slice, more ${app.crop.name.toLowerCase()} sold</span>`;
+  }
+  const svg = $('state-map');
+  svg.setAttribute('viewBox', `0 0 ${map.w} ${map.h}`);
+  svg.setAttribute('width', map.w);
+  svg.setAttribute('aria-label', `Map of ${app.map[app.state][1]} by district. The same figures are in the list below.`);
+  svg.innerHTML = land + marks;
+}
+
+$('view').addEventListener('click', (e) => {
+  if (!e.target.dataset.view) return;
+  app.view = e.target.dataset.view;
+  store.set('view', app.view);
+  drawStateMap();
+});
+
+// Tapping a district goes to it in the list. Small ones are easy to miss, so a near miss counts.
+$('state-map').addEventListener('click', (e) => {
+  const spots = onMap(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('state-map').getScreenCTM().inverse());
+  const near = spots.map((s) => ({ s, away: Math.hypot(s.x - p.x, s.y - p.y) })).sort((a, b) => a.away - b.away)[0];
+  const spot = spots.find((s) => s.name === e.target.dataset.name) || (near.away < 18 ? near.s : null);
+  if (!spot) return;
+  $('find-mandi').value = '';
+  drawSplit();
+  const hits = [...$('districts').children].filter((el) => spot.feed.includes(el.dataset.name));
+  for (const el of hits) el.classList.add('hit');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  hits[0]?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+});
 
 function drawNotice() {
   let text = '';
@@ -389,4 +480,5 @@ async function load() {
 addEventListener('hashchange', route);
 defineSlices($('shapes'));
 setMode(root.dataset.mode);
+if (store.get('view') === 'sold') app.view = 'sold';
 load();
