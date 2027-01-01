@@ -1,0 +1,62 @@
+# Mandi prices
+
+Daily wholesale prices of 12 vegetables across India, as an installable web app. Plain HTML, CSS and JavaScript, with no build step.
+
+A daily job reads prices from Agmarknet, saves them as CSV files, and rebuilds the small JSON files the app shows. It runs free on GitHub Actions, and Cloudflare serves the app.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `public/index.html` | The page |
+| `public/style.css` | Layout |
+| `public/colours.css` | Light and dark colours for each vegetable |
+| `public/slices.js` | Draws the sliced vegetables |
+| `public/app.js` | Map, list, dark mode, install button |
+| `public/sw.js` | Opens the app without internet |
+| `public/manifest.webmanifest` | App name, icon and colours for the home screen |
+| `public/map.json` | State outlines |
+| `public/data/index.json` | The list of vegetables, and which one opens first |
+| `public/data/crops/*.json` | Prices, one file per vegetable |
+| `job/config.py` | The list of vegetables and states |
+| `job/feed.py` | Reads the Agmarknet feed |
+| `job/history.py` | Saves one CSV per day in `data/days` |
+| `job/build.py` | Works out usual prices, spikes and headlines |
+| `job/update.py` | Runs all of the above |
+| `job/test_job.py` | Tests |
+| `.github/workflows/update-prices.yml` | Runs the job every morning |
+| `wrangler.jsonc` | Tells Cloudflare to serve the `public` folder |
+
+## Run it locally
+
+```
+python -m http.server 8000 --directory public
+```
+
+Open http://localhost:8000.
+
+Run the job and its tests (Python 3.10 or newer, nothing to install):
+
+```
+python -m unittest discover job
+python job/update.py --days 1 --fill 0
+```
+
+## How prices are worked out
+
+- **Price:** the average across mandis, weighted by tonnes sold, in rupees per kg.
+- **Usual price:** each mandi is compared with its own median over the past 30 days. It needs at least 5 past days.
+- **Spike:** 20% or more above usual, with at least 3 mandis compared.
+- **Typing mistakes:** prices more than 5 times above or below the typical price are ignored.
+
+The feed is public but undocumented, so it may change. If it ever asks for a CAPTCHA, the job stops and the app keeps the last good prices.
+
+## Put it on Cloudflare
+
+Connect this repository in the Cloudflare dashboard. Leave the build command empty. Every push then deploys.
+
+## Credits
+
+- Prices: [agmarknet.gov.in](https://agmarknet.gov.in)
+- State outlines: [india-maps-data](https://github.com/udit-001/india-maps-data). No licence file was found, so confirm the terms before a public launch.
+- Font: [Gabarito](https://fonts.google.com/specimen/Gabarito), SIL Open Font License (see `public/fonts/LICENSE`)

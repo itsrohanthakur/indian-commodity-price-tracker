@@ -1,0 +1,30 @@
+/* Each vegetable has a light and a dark set of colours.
+   bg page, land map and buttons, ink text, spike the price-spike ring.
+   a to e colour the slice: skin, flesh, detail, light, seeds. */
+[data-mode=light] { color-scheme: light; }
+[data-mode=dark] { color-scheme: dark; }
+
+[data-crop=onion] { --bg: #7d1f57; --land: #96326d; --ink: #fff0f6; --spike: #ffe14a; --a: #b8457f; --b: #fdeaf2; --c: #cf6a9c; --d: #fdeaf2; --e: #b8457f; }
+[data-mode=dark][data-crop=onion], [data-mode=dark] [data-crop=onion] { --bg: #1d0814; --land: #3a142b; --ink: #f8e1ec; --spike: #ffe14a; }
+[data-crop=tomato] { --bg: #a3160f; --land: #bb2f22; --ink: #fff1e6; --spike: #ffe14a; --a: #ff6a47; --b: #ff9a78; --c: #d93420; --d: #ffe0cc; --e: #ffe9a8; }
+[data-mode=dark][data-crop=tomato], [data-mode=dark] [data-crop=tomato] { --bg: #210705; --land: #45130d; --ink: #fbe2d6; --spike: #ffe14a; }
+[data-crop=potato] { --bg: #e3b04b; --land: #d39a33; --ink: #33220a; --spike: #8f0d08; --a: #7a5220; --b: #f6e3ae; --c: #a87b3a; --d: #fdf3d6; --e: #7a5220; }
+[data-mode=dark][data-crop=potato], [data-mode=dark] [data-crop=potato] { --bg: #1a1306; --land: #3b2c10; --ink: #f4e4bf; --spike: #ffe14a; }
+[data-crop=chilli] { --bg: #1d5c2b; --land: #2e7540; --ink: #f0ffe9; --spike: #ffe14a; --a: #8fd14f; --b: #c9ec9a; --c: #3f8f2f; --d: #f1fbd6; --e: #fff6c9; }
+[data-mode=dark][data-crop=chilli], [data-mode=dark] [data-crop=chilli] { --bg: #08180c; --land: #15351d; --ink: #dcf5d8; --spike: #ffe14a; }
+[data-crop=brinjal] { --bg: #41206e; --land: #573387; --ink: #f5edff; --spike: #ffe14a; --a: #9a5bd6; --b: #efe6c8; --c: #c9b98a; --d: #fbf6e0; --e: #9c7a3c; }
+[data-mode=dark][data-crop=brinjal], [data-mode=dark] [data-crop=brinjal] { --bg: #120a20; --land: #2a1a45; --ink: #e8dcf8; --spike: #ffe14a; }
+[data-crop=bhindi] { --bg: #a8cc5c; --land: #92b745; --ink: #16290a; --spike: #8f0d08; --a: #35701c; --b: #d7efa0; --c: #7fb23c; --d: #f6fce0; --e: #fffbe8; }
+[data-mode=dark][data-crop=bhindi], [data-mode=dark] [data-crop=bhindi] { --bg: #0f1707; --land: #26380f; --ink: #e2f3c3; --spike: #ffe14a; }
+[data-crop=cabbage] { --bg: #cfe6b4; --land: #b4d394; --ink: #1b3312; --spike: #8f0d08; --a: #4f8f3a; --b: #8cc46a; --c: #5c9a42; --d: #f3fbe3; --e: #4f8f3a; }
+[data-mode=dark][data-crop=cabbage], [data-mode=dark] [data-crop=cabbage] { --bg: #101809; --land: #2a3a1a; --ink: #e2f1d3; --spike: #ffe14a; }
+[data-crop=cauliflower] { --bg: #f3ead4; --land: #e0d1ae; --ink: #2e2410; --spike: #8f0d08; --a: #6d9a45; --b: #fffdf3; --c: #cdb77c; --d: #fff6dc; --e: #cdb77c; }
+[data-mode=dark][data-crop=cauliflower], [data-mode=dark] [data-crop=cauliflower] { --bg: #191509; --land: #383018; --ink: #f3ead4; --spike: #ffe14a; }
+[data-crop=carrot] { --bg: #ee7a2c; --land: #d9621a; --ink: #2a0f00; --spike: #560a2c; --a: #a83e00; --b: #ffb067; --c: #d65a0a; --d: #ffe2b0; --e: #a83e00; }
+[data-mode=dark][data-crop=carrot], [data-mode=dark] [data-crop=carrot] { --bg: #201003; --land: #47240a; --ink: #ffe3cc; --spike: #ffe14a; }
+[data-crop=beans] { --bg: #0f4f45; --land: #1f685c; --ink: #e9fff6; --spike: #ffe14a; --a: #5fc07f; --b: #b5e8b0; --c: #8a5a3a; --d: #e6f9cf; --e: #3f9a5a; }
+[data-mode=dark][data-crop=beans], [data-mode=dark] [data-crop=beans] { --bg: #061916; --land: #12352f; --ink: #d4f2e8; --spike: #ffe14a; }
+[data-crop=capsicum] { --bg: #f0dc3e; --land: #dcc425; --ink: #25290a; --spike: #8f0d08; --a: #2f8a2b; --b: #7cc651; --c: #f0dc3e; --d: #e6f5b8; --e: #fffbe0; }
+[data-mode=dark][data-crop=capsicum], [data-mode=dark] [data-crop=capsicum] { --bg: #181704; --land: #36330f; --ink: #f6f0c0; --spike: #ffe14a; }
+[data-crop=garlic] { --bg: #e9dbe8; --land: #d3bfd3; --ink: #35203a; --spike: #8f0d08; --a: #8d5f95; --b: #a983ae; --c: #b593ba; --d: #fffaf5; --e: #8d5f95; }
+[data-mode=dark][data-crop=garlic], [data-mode=dark] [data-crop=garlic] { --bg: #160f18; --land: #33263a; --ink: #efe2ef; --spike: #ffe14a; }

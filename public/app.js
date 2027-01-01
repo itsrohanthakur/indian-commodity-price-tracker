@@ -1,0 +1,304 @@
+import { defineSlices, slice, sliceIcon } from './slices.js';
+
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+const SPIKE = 20; // percent above normal that counts as a price spike
+const MIN_MANDIS = 3; // fewer mandis than this cannot make a spike
+
+const app = { id: null, state: null, index: null, crop: null, map: null, fromCache: false };
+
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* private mode */ } },
+};
+
+const rupees = (n) => '₹' + Math.round(n);
+const change = (x) => Math.round((x.price / x.normal - 1) * 100);
+const mandis = (s) => `${s.mandis} ${s.mandis === 1 ? 'mandi' : 'mandis'}`;
+const day = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
+function compare(x) {
+  if (!x.normal) return 'not enough history yet';
+  const gap = Math.round(x.price) - Math.round(x.normal);
+  if (gap === 0) return 'same as usual';
+  return `${rupees(Math.abs(gap))} ${gap > 0 ? 'more' : 'less'} than usual`;
+}
+
+/* ---------- Light and dark ---------- */
+
+const ICON = {
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>',
+};
+
+function setMode(mode) {
+  root.dataset.mode = mode;
+  $('mode').innerHTML = mode === 'dark' ? ICON.sun : ICON.moon;
+  $('mode').setAttribute('aria-label', mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  paintBrowserBar();
+}
+
+function paintBrowserBar() {
+  const colour = getComputedStyle(root).getPropertyValue('--bg').trim();
+  document.querySelector('meta[name=theme-color]').content = colour;
+}
+
+$('mode').addEventListener('click', () => {
+  const next = root.dataset.mode === 'dark' ? 'light' : 'dark';
+  store.set('mode', next);
+  setMode(next);
+});
+
+// Follow the phone's setting until the person picks a mode themselves.
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  if (!store.get('mode')) setMode(e.matches ? 'dark' : 'light');
+});
+
+/* ---------- Map ---------- */
+
+function slices() {
+  const states = app.crop.states;
+  const most = Math.max(...Object.values(states).map((s) => s.tonnes));
+  return Object.entries(states)
+    .filter(([code]) => app.map[code])
+    .map(([code, s]) => {
+      const [, name, x, y] = app.map[code];
+      return { code, name, x, y, r: Math.max(3.5, 42 * Math.sqrt(s.tonnes / most)), up: s.normal && (s.compared ?? s.mandis) >= MIN_MANDIS ? change(s) : 0 };
+    })
+    .sort((a, b) => b.r - a.r);
+}
+
+// Put each label on the side of its slice where it covers the fewest other slices.
+function placeLabel(slice, text, all, used) {
+  const w = text.length * 7.6, h = 16, gap = slice.up >= SPIKE ? 12 : 6, { x, y, r } = slice;
+  const spots = [
+    { a: 'start', x: x + r + gap, y: y + 5, left: x + r + gap },
+    { a: 'middle', x, y: y + r + gap + 13, left: x - w / 2 },
+    { a: 'middle', x, y: y - r - gap, left: x - w / 2 },
+    { a: 'end', x: x + 20, y: y + r + gap + 13, left: x + 20 - w },
+    { a: 'end', x: x - r - gap, y: y + 5, left: x - r - gap - w },
+  ];
+  const score = (s) => {
+    const box = { l: s.left, r: s.left + w, t: s.y - h, b: s.y + 3 };
+    let bad = box.l < 0 || box.r > 366 ? 1000 : 0;
+    for (const o of all) {
+      if (o === slice) continue;
+      const dx = Math.max(box.l - o.x, 0, o.x - box.r), dy = Math.max(box.t - o.y, 0, o.y - box.b);
+      bad += Math.max(0, o.r - Math.hypot(dx, dy));
+    }
+    for (const u of used) if (box.l < u.r && box.r > u.l && box.t < u.b && box.b > u.t) bad += 200;
+    return { ...s, box, bad };
+  };
+  const best = spots.map(score).reduce((p, q) => (q.bad < p.bad ? q : p));
+  used.push(best.box);
+  return best;
+}
+
+function drawMap() {
+  const all = slices(), used = [];
+  const land = Object.entries(app.map).map(([code, [d]]) =>
+    `<path class="land${code === app.state ? ' on' : ''}" data-code="${code}" d="${d}"/>`).join('');
+  const discs = all.map((s) => slice(app.id, s.x, s.y, s.r)).join('');
+  const spikes = all.filter((s) => s.up >= SPIKE).sort((a, b) => b.up - a.up).slice(0, 3);
+  const halos = spikes.map((s) => `<circle class="halo" cx="${s.x}" cy="${s.y}" r="${(s.r + 6).toFixed(1)}"/>`).join('');
+  const named = [...new Set([...spikes, all[0]])].filter(Boolean);
+  const tags = named.map((s) => {
+    const text = s.up >= SPIKE ? `${s.name} +${s.up}%` : s.name;
+    const p = placeLabel(s, text, all, used);
+    return `<text class="tag" x="${p.x}" y="${p.y}" text-anchor="${p.a}">${text}</text>`;
+  }).join('');
+  $('map').innerHTML = land + `<g class="slices">${discs}</g>` + halos + tags;
+}
+
+// A tap picks the slice under the finger, or else the state that was tapped.
+$('map').addEventListener('click', (e) => {
+  if (!app.crop) return;
+  const svg = $('map');
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const hit = slices()
+    .map((s) => ({ code: s.code, away: Math.hypot(s.x - p.x, s.y - p.y) - s.r }))
+    .sort((a, b) => a.away - b.away)[0];
+  const tapped = e.target.dataset.code;
+  choose(hit && hit.away < 4 ? hit.code : tapped || null);
+});
+
+/* ---------- Words and list ---------- */
+
+function choose(code) {
+  app.state = code;
+  drawMap();
+  drawTotal();
+}
+
+function drawTotal() {
+  const c = app.crop, s = app.state && c.states[app.state];
+  const name = app.state ? app.map[app.state][1] : 'All India';
+  $('place').textContent = name;
+  $('back').hidden = !app.state;
+  if (app.state && !s) {
+    $('price').textContent = '–';
+    $('note').textContent = 'No report this week';
+  } else {
+    const x = s || c;
+    $('price').textContent = rupees(x.price);
+    $('note').textContent = 'per kg, ' + compare(x);
+  }
+  $('legend-size').textContent = s
+    ? `${mandis(s)}, ${s.tonnes.toLocaleString('en-IN')} tonnes on ${day(s.date)}`
+    : `Bigger slice, more ${c.name.toLowerCase()} sold`;
+}
+
+function drawList() {
+  const find = $('find').value.trim().toLowerCase(), states = app.crop.states;
+  const rows = Object.entries(app.map)
+    .map(([code, [, name]]) => ({ code, name, s: states[code] }))
+    .filter((r) => r.name.toLowerCase().includes(find))
+    .sort((a, b) => !a.s - !b.s || (b.s?.tonnes || 0) - (a.s?.tonnes || 0) || a.name.localeCompare(b.name));
+  $('list').innerHTML = rows.length ? rows.map(({ code, name, s }) => s
+    ? `<li><button type="button" data-code="${code}"><span><b>${name}</b><small>${mandis(s)} reported</small></span><span class="num"><b>${rupees(s.price)}</b><small>${compare(s)}</small></span></button></li>`
+    : `<li><button type="button" data-code="${code}"><span><b>${name}</b><small>No report this week</small></span></button></li>`).join('')
+    : '<li><p>No state matches that name.</p></li>';
+}
+
+$('list').addEventListener('click', (e) => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  choose(button.dataset.code);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('headline').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+});
+$('find').addEventListener('input', drawList);
+$('back').addEventListener('click', () => choose(null));
+
+function drawNotice() {
+  let text = '';
+  if (app.crop && !navigator.onLine) text = `You're offline. These prices are from ${day(app.crop.date)}.`;
+  else if (app.crop && app.fromCache) text = `Couldn't update. These prices are from ${day(app.crop.date)}.`;
+  else if (app.index?.sample) text = 'Sample prices. Real ones appear once the daily job runs.';
+  $('notice').textContent = text;
+  $('notice').hidden = !text;
+}
+
+/* ---------- Picking a vegetable ---------- */
+
+const info = (id) => app.index.crops.find((c) => c.id === id);
+const recent = () => (store.get('recent') || '').split(',').filter((id) => id && info(id));
+
+function drawHeader() {
+  $('pick').innerHTML = sliceIcon(app.id) + `<span>${info(app.id).name}</span>`;
+  $('pick').setAttribute('aria-label', `${info(app.id).name}. Change vegetable`);
+  $('pick').hidden = false;
+  const fill = app.index.crops.map((c) => c.id);
+  const others = [...new Set([...recent(), ...fill])].filter((id) => id !== app.id).slice(0, 2);
+  $('recent').innerHTML = others.map((id) =>
+    `<button type="button" data-id="${id}" data-crop="${id}" aria-label="${info(id).name}">${sliceIcon(id)}</button>`).join('');
+}
+
+function drawTiles() {
+  $('tiles').innerHTML = app.index.crops.map((c) => `
+    <button type="button" data-id="${c.id}" data-crop="${c.id}" aria-pressed="${c.id === app.id}">
+      ${sliceIcon(c.id)}<b>${c.name}</b><span>${rupees(c.price)} per kg</span>
+      ${c.spike ? `<span class="up">+${c.spike.up}% in ${c.spike.code}</span>` : ''}
+    </button>`).join('');
+}
+
+$('pick').addEventListener('click', () => { drawTiles(); $('picker').showModal(); });
+$('picker-close').addEventListener('click', () => $('picker').close());
+for (const box of [$('tiles'), $('recent')]) {
+  box.addEventListener('click', (e) => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    if ($('picker').open) $('picker').close();
+    openCrop(button.dataset.id);
+  });
+}
+
+function draw() {
+  root.dataset.crop = app.id;
+  paintBrowserBar();
+  drawHeader();
+  $('headline').textContent = app.crop.headline;
+  $('source').innerHTML = `Prices of ${day(app.crop.date)}. Source: <a href="https://agmarknet.gov.in">agmarknet.gov.in</a>`;
+  drawMap(); drawTotal(); drawList(); drawNotice();
+}
+
+/* ---------- Install and offline ---------- */
+
+let installEvent = null;
+const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); // we show our own button instead
+  installEvent = e;
+  $('install-text').textContent = 'Keep mandi prices on your home screen. They open even without internet.';
+  $('install').hidden = false;
+});
+$('install-button').addEventListener('click', async () => {
+  if (!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice;
+  installEvent = null;
+  $('install').hidden = true;
+});
+addEventListener('appinstalled', () => { $('install').hidden = true; });
+if (iPhone && !installed) {
+  // iPhones have no install prompt, so explain the steps.
+  $('install-text').textContent = 'To install: tap Share, then Add to Home Screen.';
+  $('install-button').hidden = true;
+  $('install').hidden = false;
+}
+
+addEventListener('offline', drawNotice);
+addEventListener('online', load);
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+
+/* ---------- Start ---------- */
+
+async function read(url) {
+  const reply = await fetch(url);
+  if (!reply.ok) throw new Error(`${url}: ${reply.status}`);
+  return { json: await reply.json(), saved: reply.headers.get('x-from-cache') === '1' };
+}
+
+const cropFile = (id) => `/data/crops/${id}.json`;
+let latest = 0; // ignore a slow reply if another vegetable was picked meanwhile
+
+async function openCrop(id) {
+  const mine = ++latest;
+  try {
+    const { json, saved } = await read(cropFile(id));
+    if (mine !== latest) return;
+    store.set('recent', [id, ...recent().filter((r) => r !== id)].slice(0, 3).join());
+    Object.assign(app, { id, crop: json, fromCache: saved });
+    if (app.state && !json.states[app.state]) app.state = null;
+    draw();
+  } catch {
+    if (mine === latest) fail();
+  }
+}
+
+function fail() {
+  $('notice').textContent = "Prices couldn't load. Check your internet and try again.";
+  $('notice').hidden = false;
+  if (!app.crop) $('headline').textContent = 'No prices yet';
+}
+
+async function load() {
+  try {
+    const [map, index] = await Promise.all([app.map || read('/map.json').then((r) => r.json), read('/data/index.json')]);
+    app.map = map;
+    app.index = index.json;
+    // Open on the vegetable with the biggest price spike today.
+    await openCrop(app.id || app.index.open);
+    // Quietly save today's other vegetables, so all of them work offline.
+    if (navigator.onLine) for (const c of app.index.crops) if (c.id !== app.id) fetch(cropFile(c.id)).catch(() => {});
+  } catch {
+    fail();
+  }
+}
+
+defineSlices($('shapes'));
+setMode(root.dataset.mode);
+load();
