@@ -1,95 +1,79 @@
 {
- "sample": true,
  "date": "2026-12-31",
- "open": "beans",
+ "open": "onion",
+ "reporting": 25,
  "crops": [
   {
    "id": "onion",
    "name": "Onion",
-   "price": 18.8,
-   "normal": 18.3,
-   "spike": {
-    "code": "KA",
-    "up": 34
-   }
+   "price": 19.3,
+   "normal": null
   },
   {
    "id": "tomato",
    "name": "Tomato",
-   "price": 14.9,
-   "normal": 14.2,
-   "spike": {
-    "code": "TN",
-    "up": 28
-   }
+   "price": 12.2,
+   "normal": null
   },
   {
    "id": "potato",
    "name": "Potato",
-   "price": 14.2,
-   "normal": 13.6
+   "price": 8.4,
+   "normal": null
   },
   {
    "id": "chilli",
    "name": "Green chilli",
-   "price": 41.9,
-   "normal": 40.4
+   "price": 24.3,
+   "normal": null
   },
   {
    "id": "brinjal",
    "name": "Brinjal",
-   "price": 22.3,
-   "normal": 22.0
+   "price": 23.8,
+   "normal": null
   },
   {
    "id": "bhindi",
    "name": "Bhindi",
-   "price": 33.3,
-   "normal": 33.1
+   "price": 34.3,
+   "normal": null
   },
   {
    "id": "cabbage",
    "name": "Cabbage",
-   "price": 9.0,
-   "normal": 9.4
+   "price": 10.5,
+   "normal": null
   },
   {
    "id": "cauliflower",
    "name": "Cauliflower",
-   "price": 15.9,
-   "normal": 17.1
+   "price": 12.5,
+   "normal": null
   },
   {
    "id": "carrot",
    "name": "Carrot",
-   "price": 20.4,
-   "normal": 20.6
+   "price": 19.0,
+   "normal": null
   },
   {
    "id": "beans",
    "name": "Beans",
-   "price": 39.8,
-   "normal": 37.6,
-   "spike": {
-    "code": "MH",
-    "up": 41
-   }
+   "price": 40.7,
+   "normal": null
   },
   {
    "id": "capsicum",
    "name": "Capsicum",
-   "price": 40.4,
-   "normal": 41.1
+   "price": 23.4,
+   "normal": null
   },
   {
    "id": "garlic",
    "name": "Garlic",
-   "price": 84.7,
-   "normal": 86.8,
-   "spike": {
-    "code": "GJ",
-    "up": 24
-   }
+   "price": 94.0,
+   "normal": null
   }
  ]
 }
