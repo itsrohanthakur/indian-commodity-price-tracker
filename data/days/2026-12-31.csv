@@ -146,6 +146,16 @@ DL,Delhi,423,APMC Keshopur,cauliflower,2000,58.23
 DL,Delhi,423,APMC Keshopur,onion,2100,36.34
 DL,Delhi,423,APMC Keshopur,potato,1050,164.5
 DL,Delhi,423,APMC Keshopur,tomato,1800,219.2
+DL,Delhi,4707,"APMC Shahdara, Fruit and Vegetable Market, Gazipur",beans,4000,17.86
+DL,Delhi,4707,"APMC Shahdara, Fruit and Vegetable Market, Gazipur",brinjal,1600,11.53
+DL,Delhi,4707,"APMC Shahdara, Fruit and Vegetable Market, Gazipur",cabbage,600,89.4
+DL,Delhi,4707,"APMC Shahdara, Fruit and Vegetable Market, Gazipur",capsicum,1800,13.16
+DL,Delhi,4707,"APMC Shahdara, Fruit and Vegetable Market, Gazipur",carrot,1400,114.48
+DL,Delhi,4707,"APMC Shahdara, Fruit and Vegetable Market, Gazipur",cauliflower,2000,44.51
+DL,Delhi,4707,"APMC Shahdara, Fruit and Vegetable Market, Gazipur",chilli,3000,31.31
+DL,Delhi,4707,"APMC Shahdara, Fruit and Vegetable Market, Gazipur",onion,1800,259.5
+DL,Delhi,4707,"APMC Shahdara, Fruit and Vegetable Market, Gazipur",potato,700,549.8
+DL,Delhi,4707,"APMC Shahdara, Fruit and Vegetable Market, Gazipur",tomato,1200,210.95
 GA,North Goa,802,Mapusa APMC,brinjal,2500,0.16
 GA,North Goa,802,Mapusa APMC,chilli,7000,0.17
 GA,North Goa,802,Mapusa APMC,onion,2300,2.7
@@ -1026,6 +1036,14 @@ KL,Alappuzha,2673,Mannar Market,carrot,4600,0.5
 KL,Alappuzha,2673,Mannar Market,chilli,5600,0.5
 KL,Alappuzha,2673,Mannar Market,onion,6100,1
 KL,Alappuzha,2673,Mannar Market,potato,3100,0.5
+KL,Ernakulam,126,Aluva Market,bhindi,3300,4
+KL,Ernakulam,126,Aluva Market,brinjal,3000,2
+KL,Ernakulam,126,Aluva Market,cabbage,3500,10
+KL,Ernakulam,126,Aluva Market,carrot,5000,5
+KL,Ernakulam,126,Aluva Market,cauliflower,3000,3
+KL,Ernakulam,126,Aluva Market,chilli,5000,3
+KL,Ernakulam,126,Aluva Market,onion,3400,30
+KL,Ernakulam,126,Aluva Market,potato,3500,10
 KL,Ernakulam,1978,Angamaly Market,bhindi,4000,1
 KL,Ernakulam,1978,Angamaly Market,brinjal,5000,1
 KL,Ernakulam,1978,Angamaly Market,cabbage,5100,1
@@ -1088,6 +1106,7 @@ KL,Kasargod,2035,Kanjangadu Market,chilli,8000,0.2
 KL,Kasargod,2035,Kanjangadu Market,onion,3600,1
 KL,Kasargod,2035,Kanjangadu Market,potato,3000,1
 KL,Kasargod,2035,Kanjangadu Market,tomato,2300,1
+KL,Kasargod,516,Kasargod Market,bhindi,8200,0.1
 KL,Kollam,131,Kollam Market,bhindi,2300,0.25
 KL,Kollam,131,Kollam Market,brinjal,3300,0.25
 KL,Kollam,131,Kollam Market,tomato,2800,0.5
@@ -1212,6 +1231,8 @@ KL,Palakad,2028,Kollengode Market,onion,6300,160
 KL,Palakad,2028,Kollengode Market,potato,3800,40
 KL,Palakad,2028,Kollengode Market,tomato,3200,0.8
 KL,Palakad,3389,Vithinasserri VFPCK Market,bhindi,3500,0.96
+KL,Palakad,4629,Kollengode VFPCK Market,bhindi,4000,0.01
+KL,Palakad,4629,Kollengode VFPCK Market,brinjal,3000,0.02
 KL,Pathanamthitta,2672,Ranniangadi Market,brinjal,3200,0.35
 KL,Thirssur,1974,Chelakkara Market,bhindi,5200,0.15
 KL,Thirssur,1974,Chelakkara Market,brinjal,3600,0.15
@@ -1222,6 +1243,15 @@ KL,Thirssur,1974,Chelakkara Market,chilli,5200,0.15
 KL,Thirssur,1974,Chelakkara Market,onion,5900,0.15
 KL,Thirssur,1974,Chelakkara Market,potato,3600,0.2
 KL,Thirssur,1974,Chelakkara Market,tomato,3900,0.15
+KL,Thirssur,2027,Wadakkanchery Market,bhindi,4200,0.18
+KL,Thirssur,2027,Wadakkanchery Market,brinjal,3200,0.12
+KL,Thirssur,2027,Wadakkanchery Market,cabbage,3700,0.2
+KL,Thirssur,2027,Wadakkanchery Market,carrot,6200,0.1
+KL,Thirssur,2027,Wadakkanchery Market,cauliflower,4200,0.1
+KL,Thirssur,2027,Wadakkanchery Market,chilli,5700,0.2
+KL,Thirssur,2027,Wadakkanchery Market,onion,3800,0.6
+KL,Thirssur,2027,Wadakkanchery Market,potato,3800,0.45
+KL,Thirssur,2027,Wadakkanchery Market,tomato,3000,0.25
 KL,Thiruvananthapuram,2011,Neyyatinkara Market,bhindi,3700,0.01
 KL,Thiruvananthapuram,2011,Neyyatinkara Market,brinjal,5600,0.01
 KL,Thiruvananthapuram,2011,Neyyatinkara Market,cabbage,3700,0.01
@@ -1541,6 +1571,7 @@ MH,Satara,1310,APMC Karad,bhindi,3500,0.9
 MH,Satara,1310,APMC Karad,brinjal,1500,6
 MH,Satara,1310,APMC Karad,cabbage,1000,2.4
 MH,Satara,1310,APMC Karad,cauliflower,1600,1.8
+MH,Satara,1310,APMC Karad,chilli,5000,0.9
 MH,Satara,1310,APMC Karad,tomato,1200,3.9
 MH,Satara,1312,APMC Phaltan,brinjal,2073,2.9
 MH,Satara,1312,APMC Phaltan,chilli,5180,2.9
@@ -1723,6 +1754,9 @@ MP,Jabalpur,3071,Jabalpur(F&V) APMC,chilli,1500,8
 MP,Jabalpur,3071,Jabalpur(F&V) APMC,onion,1200,10
 MP,Jabalpur,3071,Jabalpur(F&V) APMC,potato,1200,35
 MP,Jabalpur,3071,Jabalpur(F&V) APMC,tomato,1200,10
+MP,Jabalpur,4522,Paatan (F&V) APMC,brinjal,1000,0.2
+MP,Jabalpur,4522,Paatan (F&V) APMC,cauliflower,1000,0.3
+MP,Jabalpur,4522,Paatan (F&V) APMC,tomato,2000,0.1
 MP,Jhabua,4523,Petlawad(F&V) APMC,bhindi,2100,0.1
 MP,Jhabua,4523,Petlawad(F&V) APMC,brinjal,700,0.8
 MP,Jhabua,4523,Petlawad(F&V) APMC,cabbage,550,0.2
@@ -1917,6 +1951,9 @@ MP,Ujjain,3053,Ujjain(F&V) APMC,capsicum,1150,0.35
 MP,Ujjain,3053,Ujjain(F&V) APMC,cauliflower,840,0.63
 MP,Ujjain,3053,Ujjain(F&V) APMC,chilli,1550,0.63
 MP,Ujjain,3053,Ujjain(F&V) APMC,tomato,1240,0.95
+NL,Dimapur,1694,Dimapur APMC,brinjal,4000,0.4
+NL,Dimapur,1694,Dimapur APMC,cauliflower,4500,0.5
+NL,Dimapur,1694,Dimapur APMC,chilli,6500,0.6
 NL,Wokha,3293,Baghty APMC,brinjal,2700,0.5
 NL,Wokha,588,Wokha Town APMC,cabbage,1500,0.83
 OD,Angul,1515,Talcher APMC,brinjal,3400,3.2
@@ -2244,6 +2281,12 @@ PB,Bhatinda,1569,Bhagta Bhai Ka APMC,chilli,3800,0.2
 PB,Bhatinda,1569,Bhagta Bhai Ka APMC,onion,3100,0.2
 PB,Bhatinda,1569,Bhagta Bhai Ka APMC,potato,1000,0.7
 PB,Bhatinda,1569,Bhagta Bhai Ka APMC,tomato,2200,0.3
+PB,Bhatinda,1570,Talwandi Sabo APMC,carrot,1800,0.4
+PB,Bhatinda,1570,Talwandi Sabo APMC,cauliflower,1800,0.5
+PB,Bhatinda,1570,Talwandi Sabo APMC,chilli,5200,0.25
+PB,Bhatinda,1570,Talwandi Sabo APMC,onion,2400,0.6
+PB,Bhatinda,1570,Talwandi Sabo APMC,potato,900,0.8
+PB,Bhatinda,1570,Talwandi Sabo APMC,tomato,2100,0.4
 PB,Bhatinda,2505,Rampuraphul(Nabha Mandi) APMC,bhindi,2000,0.1
 PB,Bhatinda,2505,Rampuraphul(Nabha Mandi) APMC,brinjal,600,0.5
 PB,Bhatinda,2505,Rampuraphul(Nabha Mandi) APMC,cabbage,800,0.8
@@ -2418,6 +2461,9 @@ PB,Jalandhar,1437,Goraya APMC,cauliflower,1000,0.1
 PB,Jalandhar,1437,Goraya APMC,onion,1800,0.1
 PB,Jalandhar,1437,Goraya APMC,potato,800,0.2
 PB,Jalandhar,1437,Goraya APMC,tomato,1800,0.1
+PB,Jalandhar,1581,Noor Mehal APMC,carrot,950,0.19
+PB,Jalandhar,1581,Noor Mehal APMC,cauliflower,1100,0.22
+PB,Jalandhar,1581,Noor Mehal APMC,onion,2500,0.18
 PB,Jalandhar,2487,Jalandhar City(Jalandhar) APMC,beans,1400,4.6
 PB,Jalandhar,2487,Jalandhar City(Jalandhar) APMC,bhindi,3000,3
 PB,Jalandhar,2487,Jalandhar City(Jalandhar) APMC,brinjal,800,12
@@ -2430,6 +2476,8 @@ PB,Jalandhar,2487,Jalandhar City(Jalandhar) APMC,garlic,7500,2.5
 PB,Jalandhar,2487,Jalandhar City(Jalandhar) APMC,onion,1500,86.5
 PB,Jalandhar,2487,Jalandhar City(Jalandhar) APMC,potato,400,222.9
 PB,Jalandhar,2487,Jalandhar City(Jalandhar) APMC,tomato,1300,51.3
+PB,Jalandhar,2696,Phillaur(Apra Mandi) APMC,onion,3000,0.1
+PB,Jalandhar,2696,Phillaur(Apra Mandi) APMC,potato,1000,0.1
 PB,Jalandhar,3033,Mehatpur APMC,carrot,1900,0.2
 PB,Jalandhar,622,Nakodar APMC,carrot,900,0.4
 PB,Kapurthala,223,Sultanpur APMC,carrot,2000,0.2
@@ -2518,7 +2566,12 @@ PB,Mohali,793,Lalru APMC,cauliflower,1600,3
 PB,Mohali,793,Lalru APMC,garlic,16000,0.2
 PB,Mohali,793,Lalru APMC,onion,2900,4
 PB,Mohali,793,Lalru APMC,tomato,3000,1.9
+PB,Muktsar,230,Muktsar APMC,brinjal,1200,0.09
+PB,Muktsar,230,Muktsar APMC,cabbage,500,0.9
+PB,Muktsar,230,Muktsar APMC,carrot,950,0.17
 PB,Muktsar,230,Muktsar APMC,cauliflower,450,1
+PB,Muktsar,230,Muktsar APMC,onion,2500,13
+PB,Muktsar,230,Muktsar APMC,potato,1100,11
 PB,Muktsar,231,Malout APMC,chilli,2800,6.01
 PB,Muktsar,231,Malout APMC,onion,2500,4.03
 PB,Muktsar,231,Malout APMC,potato,1300,10.01
@@ -2601,6 +2654,12 @@ PB,Sangrur,1593,Lehra Gaga APMC,chilli,4250,0.2
 PB,Sangrur,1593,Lehra Gaga APMC,onion,2140,1.25
 PB,Sangrur,1593,Lehra Gaga APMC,potato,1100,0.75
 PB,Sangrur,1593,Lehra Gaga APMC,tomato,1784.21,0.95
+PB,Sangrur,1595,Sangrur APMC,bhindi,3500,0.1
+PB,Sangrur,1595,Sangrur APMC,cabbage,500,5
+PB,Sangrur,1595,Sangrur APMC,capsicum,2000,0.6
+PB,Sangrur,1595,Sangrur APMC,carrot,1200,6.4
+PB,Sangrur,1595,Sangrur APMC,cauliflower,800,7.3
+PB,Sangrur,1595,Sangrur APMC,potato,500,12
 PB,Sangrur,237,Dhuri APMC,cauliflower,1700,0.1
 PB,Sangrur,237,Dhuri APMC,onion,2200,1
 PB,Sangrur,237,Dhuri APMC,potato,930,1.5
@@ -5281,6 +5340,7 @@ WB,Medinipur(W),671,Medinipur(West) APMC,onion,2300,25
 WB,Medinipur(W),671,Medinipur(West) APMC,potato,1000,45
 WB,Medinipur(W),671,Medinipur(West) APMC,tomato,2200,1.5
 WB,Murshidabad,2265,Kandi APMC,potato,860,10
+WB,Murshidabad,2904,Beldanga APMC,potato,850,3
 WB,Murshidabad,818,Lalbagh APMC,brinjal,2500,30
 WB,Murshidabad,818,Lalbagh APMC,chilli,4000,10
 WB,Nadia,341,Karimpur APMC,brinjal,4200,2
@@ -5330,3 +5390,8 @@ WB,Sounth 24 Parganas,2268,Baruipur(Canning) APMC,cabbage,1600,5.8
 WB,Sounth 24 Parganas,2268,Baruipur(Canning) APMC,chilli,4500,0.52
 WB,Sounth 24 Parganas,2268,Baruipur(Canning) APMC,onion,2700,2
 WB,Sounth 24 Parganas,2268,Baruipur(Canning) APMC,tomato,2100,0.53
+WB,Uttar Dinajpur,3343,Raiganj APMC,carrot,2200,3.5
+WB,Uttar Dinajpur,3343,Raiganj APMC,onion,2600,10.5
+WB,Uttar Dinajpur,343,Islampur APMC,brinjal,3600,0.7
+WB,Uttar Dinajpur,343,Islampur APMC,onion,2600,8
+WB,Uttar Dinajpur,344,Kaliaganj APMC,cauliflower,1600,10
