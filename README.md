@@ -16,6 +16,9 @@ A daily job reads prices from Agmarknet, saves them as CSV files, and rebuilds t
 | `public/sw.js` | Opens the app without internet |
 | `public/manifest.webmanifest` | App name, icon and colours for the home screen |
 | `public/map.json` | State outlines |
+| `public/maps/*.json` | District outlines, one file per state |
+| `tools/make_maps.py` | Redraws the district outlines |
+| `tools/district_names.py` | District names the feed spells differently from the map |
 | `public/data/index.json` | The list of vegetables, and which one opens first |
 | `public/data/crops/*.json` | State prices, one file per vegetable |
 | `public/data/mandis/*.json` | District and mandi prices, one file per vegetable |
@@ -59,5 +62,5 @@ Connect this repository in the Cloudflare dashboard. Leave the build command emp
 ## Credits
 
 - Prices: [agmarknet.gov.in](https://agmarknet.gov.in)
-- State outlines: [india-maps-data](https://github.com/udit-001/india-maps-data). No licence file was found, so confirm the terms before a public launch.
+- State and district outlines: [india-maps-data](https://github.com/udit-001/india-maps-data). No licence file was found, so confirm the terms before a public launch.
 - Font: [Gabarito](https://fonts.google.com/specimen/Gabarito), SIL Open Font License (see `public/fonts/LICENSE`)

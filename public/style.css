@@ -38,6 +38,25 @@ h1 { margin: 14px 0 6px; font-size: clamp(32px, 9.6vw, 40px); line-height: 1.05;
 .back::before { content: ''; width: 9px; height: 9px; border: solid currentColor; border-width: 0 0 2.5px 2.5px; transform: rotate(45deg); }
 #state h1 { margin: 2px 0 12px; min-height: 0; outline: none; }
 
+.state-map { margin-top: 22px; }
+.state-map svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; cursor: pointer; }
+.area { fill: transparent; stroke: color-mix(in srgb, var(--ink) 32%, var(--bg)); stroke-width: .8; stroke-linejoin: round; }
+.area.sold { fill: var(--land); stroke: var(--bg); stroke-width: .8; }
+/* Price shades, from the lowest in the state to the highest */
+.p0 { --shade: color-mix(in srgb, var(--ink) 8%, var(--land)); }
+.p1 { --shade: color-mix(in srgb, var(--ink) 27%, var(--land)); }
+.p2 { --shade: color-mix(in srgb, var(--ink) 55%, var(--land)); }
+.p3 { --shade: color-mix(in srgb, var(--ink) 78%, var(--land)); }
+.p4 { --shade: var(--ink); }
+.area[class*=' p'] { fill: var(--shade); stroke: var(--bg); }
+.cost { font-size: 13px; font-weight: 800; fill: var(--ink); stroke: var(--shade); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
+.cost.p2, .cost.p3, .cost.p4 { fill: var(--bg); }
+.key { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin-top: 12px; font-size: 14px; }
+.key .shades { display: flex; }
+.key i { width: 24px; height: 12px; background: var(--shade); }
+.key .none { background: transparent; border: 1px solid color-mix(in srgb, var(--ink) 45%, var(--bg)); }
+.district.hit { margin: 0 -10px; padding: 14px 10px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+
 .split { margin-top: 28px; }
 .split h2 { margin: 0 0 14px; font-size: 24px; line-height: 1.15; font-weight: 800; text-wrap: balance; }
 .sort { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }

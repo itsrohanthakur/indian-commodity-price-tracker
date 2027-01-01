@@ -63,6 +63,14 @@
     <h1 id="state-title" tabindex="-1"></h1>
     <div class="price" id="state-price"></div>
     <div id="state-note"></div>
+    <section class="state-map" id="state-map-box" hidden>
+      <div class="sort" id="view" role="group" aria-label="Show on the map">
+        <button type="button" data-view="price">Price</button>
+        <button type="button" data-view="sold">Amount sold</button>
+      </div>
+      <svg id="state-map" role="img"></svg>
+      <div class="key" id="state-key"></div>
+    </section>
     <section class="split">
       <h2 id="split-title"></h2>
       <div id="split-tools" hidden>
