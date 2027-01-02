@@ -2,7 +2,10 @@ name: Update prices
 
 on:
   schedule:
-    - cron: "17 1 * * *" # 6:47 am in India. GitHub may start it later.
+    # Three tries, as GitHub can start a scheduled run late or drop it. Running again is safe.
+    - cron: "17 1 * * *" # 6:47 am in India
+    - cron: "47 4 * * *" # 10:17 am
+    - cron: "17 8 * * *" # 1:47 pm
   workflow_dispatch:
     inputs:
       days:
