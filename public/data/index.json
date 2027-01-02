@@ -1,29 +1,25 @@
 {
- "date": "2026-12-31",
- "open": "potato",
+ "date": "2027-01-01",
+ "open": "cauliflower",
  "reporting": 27,
  "crops": [
   {
    "id": "onion",
    "name": "Onion",
-   "price": 19.3,
-   "normal": 21.8
+   "price": 20.8,
+   "normal": 22.2
   },
   {
    "id": "tomato",
    "name": "Tomato",
-   "price": 12.2,
-   "normal": 13.3,
-   "spike": {
-    "code": "MH",
-    "up": 21
-   }
+   "price": 13.3,
+   "normal": 14.6
   },
   {
    "id": "potato",
    "name": "Potato",
-   "price": 8.4,
-   "normal": 8.3,
+   "price": 8.2,
+   "normal": 8.2,
    "spike": {
     "code": "MN",
     "up": 50
@@ -32,76 +28,76 @@
   {
    "id": "chilli",
    "name": "Green chilli",
-   "price": 24.4,
-   "normal": 22.4,
+   "price": 28.2,
+   "normal": 24.7,
    "spike": {
     "code": "GJ",
-    "up": 42
+    "up": 48
    }
   },
   {
    "id": "brinjal",
    "name": "Brinjal",
-   "price": 23.7,
-   "normal": 25.2,
+   "price": 25.3,
+   "normal": 24.2,
    "spike": {
     "code": "GJ",
-    "up": 20
+    "up": 41
    }
   },
   {
    "id": "bhindi",
    "name": "Bhindi",
-   "price": 34.3,
-   "normal": 34.7
+   "price": 40.2,
+   "normal": 38.8
   },
   {
    "id": "cabbage",
    "name": "Cabbage",
    "price": 10.6,
-   "normal": 10.9,
-   "spike": {
-    "code": "UK",
-    "up": 26
-   }
+   "normal": 10.2
   },
   {
    "id": "cauliflower",
    "name": "Cauliflower",
-   "price": 12.5,
-   "normal": 11.8,
+   "price": 11.9,
+   "normal": 11.2,
    "spike": {
-    "code": "HR",
-    "up": 46
+    "code": "HP",
+    "up": 52
    }
   },
   {
    "id": "carrot",
    "name": "Carrot",
-   "price": 18.7,
-   "normal": 18.7
+   "price": 18.0,
+   "normal": 18.4
   },
   {
    "id": "beans",
    "name": "Beans",
-   "price": 40.6,
-   "normal": 34.7
+   "price": 44.4,
+   "normal": 36.1
   },
   {
    "id": "capsicum",
    "name": "Capsicum",
-   "price": 23.2,
-   "normal": 22.4,
+   "price": 20.6,
+   "normal": 19.5,
    "spike": {
     "code": "RJ",
-    "up": 30
+    "up": 31
    }
   },
   {
    "id": "garlic",
    "name": "Garlic",
-   "price": 94.0,
-   "normal": 89.1
+   "price": 104.2,
+   "normal": 95.4,
+   "spike": {
+    "code": "MP",
+    "up": 27
+   }
   }
  ]
 }
