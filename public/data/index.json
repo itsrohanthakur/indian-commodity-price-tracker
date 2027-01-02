@@ -12,14 +12,14 @@
   {
    "id": "tomato",
    "name": "Tomato",
-   "price": 12.9,
-   "normal": 13.7
+   "price": 12.8,
+   "normal": 13.8
   },
   {
    "id": "potato",
    "name": "Potato",
-   "price": 8.3,
-   "normal": 8.2,
+   "price": 8.4,
+   "normal": 8.3,
    "spike": {
     "code": "MN",
     "up": 50
@@ -28,8 +28,8 @@
   {
    "id": "chilli",
    "name": "Green chilli",
-   "price": 28.3,
-   "normal": 24.8,
+   "price": 28.4,
+   "normal": 24.9,
    "spike": {
     "code": "GJ",
     "up": 49
@@ -38,8 +38,8 @@
   {
    "id": "brinjal",
    "name": "Brinjal",
-   "price": 25.4,
-   "normal": 24.6,
+   "price": 25.7,
+   "normal": 25.0,
    "spike": {
     "code": "GJ",
     "up": 39
@@ -48,7 +48,7 @@
   {
    "id": "bhindi",
    "name": "Bhindi",
-   "price": 39.6,
+   "price": 39.5,
    "normal": 38.2
   },
   {
