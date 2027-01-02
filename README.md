@@ -1,6 +1,6 @@
 # Mandi prices
 
-Daily wholesale prices of 12 vegetables across India, as an installable web app. Plain HTML, CSS and JavaScript, with no build step.
+Daily wholesale prices of 12 vegetables across India, as an installable web app. Built with Angular, with a Python job for the prices.
 
 A daily job reads prices from Agmarknet, saves them as CSV files, and rebuilds the small JSON files the app shows. It runs free on GitHub Actions, and Cloudflare serves the app.
 
@@ -8,12 +8,10 @@ A daily job reads prices from Agmarknet, saves them as CSV files, and rebuilds t
 
 | File | What it does |
 |---|---|
-| `public/index.html` | The page |
-| `public/style.css` | Layout |
-| `public/colours.css` | Light and dark colours for each vegetable |
-| `public/slices.js` | Draws the sliced vegetables |
-| `public/app.js` | Map, list, dark mode, install button |
-| `public/sw.js` | Opens the app without internet |
+| `web/src/app/` | The Angular app: one file per screen part, and the sums behind them |
+| `web/src/style.css` | Layout |
+| `web/src/colours.css` | Light and dark colours for each vegetable |
+| `web/src/sw.js` | Opens the app without internet |
 | `public/manifest.webmanifest` | App name, icon and colours for the home screen |
 | `public/map.json` | State outlines |
 | `public/maps/*.json` | District outlines, one file per state |
@@ -37,11 +35,14 @@ A daily job reads prices from Agmarknet, saves them as CSV files, and rebuilds t
 
 ## Run it locally
 
+Needs Node 22.22.3 or newer.
+
 ```
-python -m http.server 8000 --directory public
+npm ci
+npm start
 ```
 
-Open http://localhost:8000.
+Open http://localhost:4200. `npm run build` writes the finished site to `dist`, with the prices, maps, fonts and icons copied from `public`.
 
 Run the job and its tests (Python 3.10 or newer, nothing to install):
 
@@ -62,7 +63,7 @@ The feed is public but undocumented, so it may change. If it ever asks for a CAP
 
 ## Put it on Cloudflare
 
-Connect this repository in the Cloudflare dashboard. Leave the build command empty. Every push then deploys.
+Connect this repository in the Cloudflare dashboard. Leave the build command empty, as `wrangler.jsonc` already has it. Every push then builds and deploys.
 
 ## Credits
 

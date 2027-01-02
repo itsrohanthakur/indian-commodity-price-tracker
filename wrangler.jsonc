@@ -1,8 +1,9 @@
 {
-  // Cloudflare serves only the public folder. The name matches the Cloudflare project.
+  // Cloudflare builds the Angular app into dist, then serves it. The name matches the Cloudflare project.
   "name": "indian-commodity-price-tracker",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" },
+  "build": { "command": "npm run build" },
+  "assets": { "directory": "./dist" },
   // Cloudflare needs this block, even empty, to build a preview for each pull request.
   "previews": {}
 }

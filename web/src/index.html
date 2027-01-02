@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-crop="onion" data-mode="light">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mandi prices</title>
+<meta name="description" content="Daily wholesale vegetable prices across India.">
+<meta name="theme-color" content="#7d1f57">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-180.png">
+<script>
+  // Set the mode before the first paint, so the page never flashes the wrong colours.
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('mode'); } catch (e) {}
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.mode = dark ? 'dark' : 'light';
+  })();
+</script>
+</head>
+<body>
+<app-root></app-root>
+</body>
+</html>

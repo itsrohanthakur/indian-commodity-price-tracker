@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "lib": ["es2022", "dom"]
+  },
+  "angularCompilerOptions": { "strictTemplates": true },
+  "files": ["web/src/main.ts"]
+}

@@ -1,15 +1,15 @@
 // Draws each vegetable as a sliced cross-section, one unit in radius.
 // Colours come from CSS: --a skin, --b flesh, --c detail, --d light, --e seeds.
 
-const round = (n) => +n.toFixed(3);
-const at = (r, turn) => [round(r * Math.sin(turn * 2 * Math.PI)), round(-r * Math.cos(turn * 2 * Math.PI))];
-const disc = (r, fill, x = 0, y = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--${fill})"/>`;
-const oval = (rx, ry, fill, x, y, turn = 0) =>
+const round = (n: number) => +n.toFixed(3);
+const at = (r: number, turn: number) => [round(r * Math.sin(turn * 2 * Math.PI)), round(-r * Math.cos(turn * 2 * Math.PI))];
+const disc = (r: number, fill: string, x = 0, y = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--${fill})"/>`;
+const oval = (rx: number, ry: number, fill: string, x: number, y: number, turn = 0) =>
   `<ellipse rx="${rx}" ry="${ry}" fill="var(--${fill})" transform="translate(${x} ${y}) rotate(${round(turn * 360)})"/>`;
-const around = (n, draw, start = 0) => Array.from({ length: n }, (_, i) => draw(start + i / n, i)).join('');
+const around = (n: number, draw: (turn: number, i: number) => string, start = 0) => Array.from({ length: n }, (_, i) => draw(start + i / n, i)).join('');
 
 // A wavy outline: n bumps, each "depth" deep.
-function lobes(n, r, depth, fill, start = 0) {
+function lobes(n: number, r: number, depth: number, fill: string, start = 0) {
   const points = Array.from({ length: 96 }, (_, i) => {
     const t = i / 96;
     return at(r - depth + depth * Math.cos((t - start) * n * 2 * Math.PI), t).join(' ');
@@ -17,12 +17,12 @@ function lobes(n, r, depth, fill, start = 0) {
   return `<path d="M${points.join('L')}Z" fill="var(--${fill})"/>`;
 }
 
-const ray = (from, to, turn, fill, width) => {
+const ray = (from: number, to: number, turn: number, fill: string, width: number) => {
   const [x1, y1] = at(from, turn), [x2, y2] = at(to, turn);
   return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="var(--${fill})" stroke-width="${width}" stroke-linecap="round"/>`;
 };
 
-const DRAW = {
+const DRAW: Record<string, () => string> = {
   onion: () => disc(1, 'a') + disc(.88, 'd') + disc(.7, 'c') + disc(.56, 'd') + disc(.38, 'c') + disc(.22, 'd'),
 
   tomato: () => disc(1, 'a') + disc(.9, 'b') + around(5, (t) => {
@@ -60,7 +60,7 @@ const DRAW = {
 
   // A bean pod opened lengthwise, as a round slice of one looks like nothing in particular.
   beans: () => '<g transform="rotate(-38)">'
-    + [['a', 1, .44], ['b', .9, .34], ['d', .8, .25]].map(([fill, w, h]) =>
+    + [['a', 1, .44], ['b', .9, .34], ['d', .8, .25]].map(([fill, w, h]: any) =>
       `<path d="M${-w} ${-h * .2}Q${-w * .72} ${-h} 0 ${-h}T${w} ${-h * .2}Q${w * .72} ${h} 0 ${h}T${-w} ${-h * .2}Z" fill="var(--${fill})"/>`).join('')
     + [-.5, -.17, .17, .5].map((x) => oval(.145, .18, 'e', x, 0) + oval(.05, .07, 'b', x - .04, -.05)).join('') + '</g>',
 
@@ -74,14 +74,8 @@ const DRAW = {
   }) + disc(.17, 'b'),
 };
 
-// Shared shapes. Small slices get a plain version, as fine detail turns to mush.
-export function defineSlices(svg) {
-  svg.innerHTML = '<defs>' + Object.entries(DRAW).map(([id, draw]) =>
-    `<g id="slice-${id}">${draw()}</g>`).join('') + `<g id="slice-small">${disc(1, 'a') + disc(.72, 'd')}</g></defs>`;
-}
+/** The shared shapes. Small slices get a plain version, as fine detail turns to mush. */
+export const sliceDefs = () => '<defs>' + Object.entries(DRAW).map(([id, draw]) =>
+  `<g id="slice-${id}">${draw()}</g>`).join('') + `<g id="slice-small">${disc(1, 'a') + disc(.72, 'd')}</g></defs>`;
 
-export const slice = (id, x, y, r) =>
-  `<use href="#slice-${r < 8 ? 'small' : id}" transform="translate(${x} ${y}) scale(${r.toFixed(2)})"/>`;
-
-export const sliceIcon = (id) =>
-  `<svg class="icon" viewBox="-1.02 -1.02 2.04 2.04" aria-hidden="true"><use href="#slice-${id}"/></svg>`;
+export const sliceRef = (id: string, r: number) => `#slice-${r < 8 ? 'small' : id}`;

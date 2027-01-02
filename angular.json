@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "analytics": false },
+  "projects": {
+    "mandi": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "web/src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "web/src/main.ts",
+            "index": "web/src/index.html",
+            "tsConfig": "tsconfig.json",
+            "outputPath": { "base": "dist", "browser": "" },
+            "styles": ["web/src/colours.css", "web/src/style.css"],
+            "assets": [
+              { "glob": "**/*", "input": "public" },
+              { "glob": "sw.js", "input": "web/src" }
+            ]
+          },
+          "configurations": {
+            "production": {
+              "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false }, "fonts": false },
+              "outputHashing": "none",
+              "extractLicenses": false
+            },
+            "development": { "optimization": false, "sourceMap": true }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": { "buildTarget": "mandi:build:development" }
+        }
+      }
+    }
+  }
+}
