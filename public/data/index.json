@@ -6,19 +6,19 @@
   {
    "id": "onion",
    "name": "Onion",
-   "price": 20.8,
-   "normal": 22.2
+   "price": 20.3,
+   "normal": 21.5
   },
   {
    "id": "tomato",
    "name": "Tomato",
-   "price": 13.3,
-   "normal": 14.6
+   "price": 12.9,
+   "normal": 13.7
   },
   {
    "id": "potato",
    "name": "Potato",
-   "price": 8.2,
+   "price": 8.3,
    "normal": 8.2,
    "spike": {
     "code": "MN",
@@ -28,40 +28,40 @@
   {
    "id": "chilli",
    "name": "Green chilli",
-   "price": 28.2,
+   "price": 28.3,
    "normal": 24.7,
    "spike": {
     "code": "GJ",
-    "up": 48
+    "up": 49
    }
   },
   {
    "id": "brinjal",
    "name": "Brinjal",
    "price": 25.3,
-   "normal": 24.2,
+   "normal": 24.5,
    "spike": {
     "code": "GJ",
-    "up": 41
+    "up": 39
    }
   },
   {
    "id": "bhindi",
    "name": "Bhindi",
-   "price": 40.2,
-   "normal": 38.8
+   "price": 39.9,
+   "normal": 38.5
   },
   {
    "id": "cabbage",
    "name": "Cabbage",
-   "price": 10.6,
-   "normal": 10.2
+   "price": 10.7,
+   "normal": 10.3
   },
   {
    "id": "cauliflower",
    "name": "Cauliflower",
-   "price": 11.9,
-   "normal": 11.2,
+   "price": 12.0,
+   "normal": 11.3,
    "spike": {
     "code": "HP",
     "up": 52
@@ -70,14 +70,14 @@
   {
    "id": "carrot",
    "name": "Carrot",
-   "price": 18.0,
-   "normal": 18.4
+   "price": 17.9,
+   "normal": 18.3
   },
   {
    "id": "beans",
    "name": "Beans",
    "price": 44.4,
-   "normal": 36.1
+   "normal": 36.2
   },
   {
    "id": "capsicum",
@@ -92,8 +92,8 @@
   {
    "id": "garlic",
    "name": "Garlic",
-   "price": 104.2,
-   "normal": 95.4,
+   "price": 102.3,
+   "normal": 91.7,
    "spike": {
     "code": "MP",
     "up": 27
