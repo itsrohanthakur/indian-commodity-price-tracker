@@ -16,7 +16,7 @@ RECENT = 7       # a state's latest price may be this many days old
 NORMAL = 30      # "usual" looks back this many days
 MIN_DAYS = 5     # a mandi needs this many past days before it has a "usual"
 MIN_MANDIS = 3   # fewer mandis than this cannot make a price spike
-SPIKE = 20       # percent. Keep the same as SPIKE in public/app.js
+SPIKE = 20       # percent. Keep the same as SPIKE in web/src/app/format.ts
 TYPO = 5         # ignore prices this many times above or below the typical one
 
 

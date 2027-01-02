@@ -1,8 +1,8 @@
 """Which vegetables and states the job covers. Add a vegetable here first."""
 
 # id, name, "is" or "are", and every name the feed uses for it with its feed ID.
-# A new id also needs colours in public/colours.css, a drawing in public/slices.js
-# and an entry in CROPS in public/sw.js.
+# A new id also needs colours in web/src/colours.css, a drawing in web/src/app/slices.ts
+# and an entry in CROPS in web/src/sw.js.
 CROPS = [
     ("onion", "Onion", "is", {"Onion": 23}),
     ("tomato", "Tomato", "is", {"Tomato": 65}),

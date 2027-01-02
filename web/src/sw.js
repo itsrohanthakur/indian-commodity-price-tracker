@@ -1,10 +1,10 @@
 // Lets the app open without internet.
 // Change VERSION only if you want to clear everything saved on people's phones.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CROPS = ['onion', 'tomato', 'potato', 'chilli', 'brinjal', 'bhindi',
   'cabbage', 'cauliflower', 'carrot', 'beans', 'capsicum', 'garlic'];
 const APP = [
-  '/', '/colours.css', '/style.css', '/app.js', '/slices.js', '/map.json', '/manifest.webmanifest',
+  '/', '/styles.css', '/main.js', '/map.json', '/manifest.webmanifest',
   '/fonts/gabarito-latin.woff2', '/fonts/gabarito-latin-ext.woff2', '/icons/icon-192.png',
 ];
 const PRICES = ['/data/index.json', ...CROPS.flatMap((id) => [`/data/crops/${id}.json`, `/data/mandis/${id}.json`, `/data/trends/${id}.json`])];
