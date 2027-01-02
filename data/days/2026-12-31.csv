@@ -962,7 +962,7 @@ KA,Kolar,744,Bangarpet APMC,cauliflower,1000,0.3
 KA,Kolar,744,Bangarpet APMC,chilli,2700,0.4
 KA,Kolar,744,Bangarpet APMC,garlic,15000,0.2
 KA,Kolar,744,Bangarpet APMC,onion,3000,0.5
-KA,Kolar,744,Bangarpet APMC,potato,2000,0.5
+KA,Kolar,744,Bangarpet APMC,potato,1837.31,265.5
 KA,Kolar,744,Bangarpet APMC,tomato,1000,0.4
 KA,Mandya,500,Nagamangala APMC,tomato,1000,5
 KA,Mysuru,115,Mysuru APMC,bhindi,1000,1.2
@@ -997,6 +997,8 @@ KA,Shivamogga,753,Shimoga APMC,garlic,17000,0.1
 KA,Shivamogga,753,Shimoga APMC,onion,3000,5
 KA,Shivamogga,753,Shimoga APMC,potato,2200,2
 KA,Shivamogga,753,Shimoga APMC,tomato,800,31
+KA,Udupi,823,Udupi APMC,onion,3000,9.4
+KA,Udupi,823,Udupi APMC,potato,1600,6.3
 KL,Alappuzha,120,Alappuzha Market,bhindi,4000,0.2
 KL,Alappuzha,120,Alappuzha Market,capsicum,12500,0.1
 KL,Alappuzha,120,Alappuzha Market,chilli,7500,0.2
